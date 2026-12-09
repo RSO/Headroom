@@ -7,9 +7,7 @@ subscriptions. For now: Claude and Antigravity.
 | --- | --- |
 | ![Headroom design, dark](docs/reference/design-dark.png) | ![Headroom design, light](docs/reference/design-light.png) |
 
-**Status:** the app shell and popover are written to match the design, but the
-code has not been compiled yet, and it shows placeholder numbers
-(`SampleUsageProvider`), not live data.
+**Status:** builds and runs, and shows live usage for Claude and Antigravity.
 
 ## Run
 
@@ -43,6 +41,8 @@ line, normal settings.
 | `Sources/Headroom/Models.swift` | `Subscription` and `Limit` |
 | `Sources/Headroom/UsageStore.swift` | Observable store, refreshes every 5 minutes |
 | `Sources/Headroom/UsageProvider.swift` | Data source protocol and the placeholder provider |
+| `Sources/Headroom/Providers/` | The live Claude and Antigravity providers and their shared helpers |
+| `Tests/HeadroomTests/` | Unit tests (`swift test`) |
 | `Sources/Headroom/DevInstance.swift` | Tells development builds from different checkouts apart |
 | `Sources/Headroom/SettingsView.swift` | Used/left switch, launch at login |
 | `Resources/Info.plist` | Bundle metadata (`LSUIElement`, placeholder bundle id) |
@@ -66,25 +66,23 @@ The spec is in [docs/DESIGN.md](docs/DESIGN.md). The images:
 `01-codexbar-too-busy.png` shows a personal email address. Remove or crop it
 before making this repository public.
 
-## Next: real data
+## Where the numbers come from
 
 Neither Claude nor Antigravity has an official public usage API as far as we
-know, so this relies on unofficial routes that can break.
+know, so both providers rely on unofficial routes that can break. Parts are
+adapted from [CodexBar](https://github.com/steipete/CodexBar) (MIT license;
+the notices are in the source files).
 
-1. **Fastest:** write a `UsageProvider` that runs the `codexbar` command line
-   tool from [CodexBar](https://github.com/steipete/CodexBar)
-   (`brew install steipete/tap/codexbar`) and maps its output to
-   `[Subscription]`. Check its output format first.
-2. **Self-contained:** port only the Claude and Antigravity fetching code from
-   CodexBar (MIT license, keep the notice) into two `UsageProvider` types.
+- **Claude:** reads the credentials the Claude Code CLI (`claude`) stores in
+  the Keychain or in `~/.claude/.credentials.json`, and asks Anthropic's OAuth
+  usage endpoint. Sign in with `claude` first.
+- **Antigravity:** runs `agy usage --json`. Install and sign in to the
+  Antigravity CLI (`agy`) first.
 
-Then pass the provider to `UsageStore(provider:)` in `HeadroomApp.swift`.
-Keep the App Sandbox off: running a CLI and reading stored credentials do not
-work inside it.
+Usage is refreshed every five minutes. Keep the App Sandbox off: running a CLI
+and reading stored credentials do not work inside it.
 
 ## To do
 
-- [ ] Compile, run, and fix whatever the compiler reports.
 - [ ] Compare the running popover with `docs/reference/design-dark.png`.
-- [ ] Replace `SampleUsageProvider` with real data.
 - [ ] Replace the placeholder bundle id `com.example.Headroom` in `Resources/Info.plist`.
