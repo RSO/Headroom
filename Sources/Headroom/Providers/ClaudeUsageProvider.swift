@@ -452,7 +452,8 @@ struct ClaudeUsageProvider: UsageProvider {
                 id: "claude.5h",
                 name: "5-hour",
                 used: clampFraction(pct / 100.0),
-                resetsAt: ISO8601Timestamp.parse(fiveHour.resetsAt)
+                resetsAt: ISO8601Timestamp.parse(fiveHour.resetsAt),
+                window: fiveHours
             ))
         }
 
@@ -464,7 +465,8 @@ struct ClaudeUsageProvider: UsageProvider {
                 id: "claude.weekly",
                 name: "Weekly",
                 used: clampFraction(pct / 100.0),
-                resetsAt: ISO8601Timestamp.parse(weekly.resetsAt)
+                resetsAt: ISO8601Timestamp.parse(weekly.resetsAt),
+                window: week
             ))
         } else if let weeklyAll = response.limits?.first(where: { $0.group == "weekly" && $0.kind == "weekly_all" }),
                   let pct = weeklyAll.effectivePercent
@@ -473,7 +475,8 @@ struct ClaudeUsageProvider: UsageProvider {
                 id: "claude.weekly",
                 name: "Weekly",
                 used: clampFraction(pct / 100.0),
-                resetsAt: ISO8601Timestamp.parse(weeklyAll.resetsAt)
+                resetsAt: ISO8601Timestamp.parse(weeklyAll.resetsAt),
+                window: week
             ))
         }
 
@@ -498,7 +501,8 @@ struct ClaudeUsageProvider: UsageProvider {
                 id: id,
                 name: "\(rawName) · Weekly",
                 used: clampFraction(pct / 100.0),
-                resetsAt: ISO8601Timestamp.parse(entry.resetsAt)
+                resetsAt: ISO8601Timestamp.parse(entry.resetsAt),
+                window: week
             ))
             addedScopedLimits = true
         }
@@ -510,7 +514,8 @@ struct ClaudeUsageProvider: UsageProvider {
                     id: "claude.weekly.sonnet",
                     name: "Sonnet · Weekly",
                     used: clampFraction(pct / 100.0),
-                    resetsAt: ISO8601Timestamp.parse(sonnet.resetsAt)
+                    resetsAt: ISO8601Timestamp.parse(sonnet.resetsAt),
+                window: week
                 ))
             }
             if let opus = response.sevenDayOpus, let pct = opus.effectivePercent {
@@ -518,7 +523,8 @@ struct ClaudeUsageProvider: UsageProvider {
                     id: "claude.weekly.opus",
                     name: "Opus · Weekly",
                     used: clampFraction(pct / 100.0),
-                    resetsAt: ISO8601Timestamp.parse(opus.resetsAt)
+                    resetsAt: ISO8601Timestamp.parse(opus.resetsAt),
+                window: week
                 ))
             }
         }
@@ -528,6 +534,9 @@ struct ClaudeUsageProvider: UsageProvider {
         }
         return result
     }
+
+    private static let fiveHours: TimeInterval = 5 * 3_600
+    private static let week: TimeInterval = 7 * 86_400
 
     private static func clampFraction(_ value: Double) -> Double {
         min(max(value, 0), 1)

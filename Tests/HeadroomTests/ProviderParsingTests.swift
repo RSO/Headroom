@@ -3,6 +3,9 @@ import XCTest
 @testable import Headroom
 
 final class ProviderParsingTests: XCTestCase {
+    private let fiveHours: TimeInterval = 5 * 3_600
+    private let week: TimeInterval = 7 * 86_400
+
     // MARK: - Claude parsing
 
     func testClaudeParsesWeeklyAndScopedFableLimits() throws {
@@ -52,6 +55,8 @@ final class ProviderParsingTests: XCTestCase {
         XCTAssertEqual(limits[1].name, "Fable · Weekly")
         XCTAssertEqual(limits[1].used, 0.151, accuracy: 0.0001)
         XCTAssertNotNil(limits[1].resetsAt)
+
+        XCTAssertEqual(limits.map(\.window), [week, week])
     }
 
     func testClaudeParsesFiveHourAndLegacySonnetWindows() throws {
@@ -77,6 +82,7 @@ final class ProviderParsingTests: XCTestCase {
         XCTAssertEqual(limits[0].used, 0.42, accuracy: 0.0001)
         XCTAssertEqual(limits[1].used, 0.12, accuracy: 0.0001)
         XCTAssertEqual(limits[2].used, 0.25, accuracy: 0.0001)
+        XCTAssertEqual(limits.map(\.window), [fiveHours, week, week])
     }
 
     func testClaudeSkipsAllModelsScopeInLimitsArray() throws {
@@ -204,6 +210,8 @@ final class ProviderParsingTests: XCTestCase {
 
         XCTAssertEqual(limits[3].used, 0, accuracy: 0.0001)
         XCTAssertNil(limits[3].resetsAt)
+
+        XCTAssertEqual(limits.map(\.window), [fiveHours, week, fiveHours, week])
     }
 
     // MARK: - UsageStore partial failure resilience

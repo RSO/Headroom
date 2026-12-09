@@ -162,7 +162,8 @@ struct AntigravityUsageProvider: UsageProvider {
                     id: "antigravity.\(bucketID)",
                     name: displayName,
                     used: used,
-                    resetsAt: resetsAt
+                    resetsAt: resetsAt,
+                    window: windowLength(windowName)
                 ))
             }
         }
@@ -207,6 +208,15 @@ struct AntigravityUsageProvider: UsageProvider {
             return 1
         }
         return 2
+    }
+
+    /// The length of a window named by `shortWindowName`. `nil` for windows it does not know.
+    private static func windowLength(_ shortName: String) -> TimeInterval? {
+        switch shortName {
+        case "5-hour": 5 * 3_600
+        case "Weekly": 7 * 86_400
+        default: nil
+        }
     }
 
     private static func shortWindowName(window: String?, rawName: String) -> String {
