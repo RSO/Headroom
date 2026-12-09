@@ -34,6 +34,7 @@ struct LimitReset: Equatable, Sendable {
 enum ProviderLogo: Sendable {
     case claude
     case antigravity
+    case codex
 }
 
 /// One subscription (a section in the popover) with its limits.
