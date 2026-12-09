@@ -26,7 +26,7 @@ final class LimitNotifier {
     /// Server `resetsAt` timestamps can jitter by a few seconds between polls.
     static let sameWindowTolerance: TimeInterval = 120
 
-    private static let log = Logger(subsystem: "com.headroom.app", category: "notifications")
+    private static let log = Logger(subsystem: "io.github.rso.headroom", category: "notifications")
     private static let delegate = NotificationDelegate()
 
     private let defaults: UserDefaults

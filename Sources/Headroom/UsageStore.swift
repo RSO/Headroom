@@ -17,7 +17,7 @@ final class UsageStore {
     @ObservationIgnored private let notifier: LimitNotifier?
     @ObservationIgnored private var loop: Task<Void, Never>?
 
-    private static let log = Logger(subsystem: "com.headroom.app", category: "store")
+    private static let log = Logger(subsystem: "io.github.rso.headroom", category: "store")
 
     init(
         providers: [any UsageProvider] = [ClaudeUsageProvider(), AntigravityUsageProvider()],

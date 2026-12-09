@@ -67,7 +67,7 @@ is the real one: normal icon, no branch line, normal settings.
 | `Tests/HeadroomTests/` | Unit tests (`swift test`) |
 | `Sources/Headroom/DevInstance.swift` | Tells development builds from different checkouts apart |
 | `Sources/Headroom/SettingsView.swift` | Used/left switch, notifications, launch at login |
-| `Resources/Info.plist` | Bundle metadata (`LSUIElement`, placeholder bundle id) |
+| `Resources/Info.plist` | Bundle metadata (`LSUIElement`, bundle id) |
 | `Scripts/package_app.sh` | Builds `dist/Headroom.app` |
 | `Scripts/autoupdate.sh` | Installs the app and keeps it on the newest main |
 | `docs/DESIGN.md` | The design spec with exact sizes |
@@ -123,4 +123,3 @@ says "Sample data", and "Use" only changes those numbers.
 ## To do
 
 - [ ] Compare the running popover with `docs/reference/design-dark.png`.
-- [ ] Replace the placeholder bundle id `com.example.Headroom` in `Resources/Info.plist`.

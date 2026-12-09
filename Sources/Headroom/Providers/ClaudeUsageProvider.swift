@@ -54,7 +54,7 @@ struct ClaudeUsageProvider: UsageProvider {
         }
     }
 
-    private static let log = Logger(subsystem: "com.headroom.app", category: "claude")
+    private static let log = Logger(subsystem: "io.github.rso.headroom", category: "claude")
     private static let baseURL = "https://api.anthropic.com"
     private static let usagePath = "/api/oauth/usage"
     private static let betaHeader = "oauth-2025-04-20"

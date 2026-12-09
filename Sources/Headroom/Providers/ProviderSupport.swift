@@ -152,7 +152,7 @@ enum CLIProcess {
 
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
-                let queue = DispatchQueue(label: "com.headroom.cli.\(displayName)", attributes: .concurrent)
+                let queue = DispatchQueue(label: "io.github.rso.headroom.cli.\(displayName)", attributes: .concurrent)
                 let group = DispatchGroup()
 
                 final class Locked<T>: @unchecked Sendable {

@@ -29,7 +29,7 @@ struct AntigravityUsageProvider: UsageProvider {
         }
     }
 
-    private static let log = Logger(subsystem: "com.headroom.app", category: "antigravity")
+    private static let log = Logger(subsystem: "io.github.rso.headroom", category: "antigravity")
 
     func fetch() async throws -> [Subscription] {
         let output: CLIProcess.Output
