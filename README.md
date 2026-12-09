@@ -3,9 +3,7 @@
 A minimal macOS menu bar app that shows one bar per usage limit for your AI
 subscriptions. For now: Claude, Antigravity and Codex.
 
-| Dark | Light |
-| --- | --- |
-| ![Headroom design, dark](docs/reference/design-dark.png) | ![Headroom design, light](docs/reference/design-light.png) |
+<img src="docs/screenshot.png" alt="Headroom menu bar popover" width="471">
 
 **Status:** builds and runs, and shows live usage for Claude, Antigravity and Codex.
 
