@@ -48,6 +48,36 @@ shows its branch in the popover footer, and `swift run` only replaces the
 previous instance from the same checkout. An app packaged in the main checkout
 is the real one: normal icon, no branch line, normal settings.
 
+## Providers
+
+Headroom only shows sections for CLIs it finds installed on your Mac
+(`~/.local/bin`, `~/.claude/local`, Homebrew, `/usr/local/bin`,
+`~/.antigravity/bin`, `~/.npm-global/bin`, or anywhere on `PATH`). Once a CLI is
+installed and signed in, refresh (`⌘R`) or wait for the next 5-minute poll for
+its section to appear.
+
+### Claude
+
+Requires the [Claude Code CLI](https://docs.anthropic.com/en/docs/claude-code/overview)
+(`claude`).
+
+1. Install Claude Code so `claude` is available on your `PATH` (or in
+   `~/.local/bin` / `~/.claude/local`).
+2. Sign in by running `claude` (or `claude auth login`).
+
+Headroom reads the OAuth credentials `claude` stores in the macOS Keychain (or
+`~/.claude/.credentials.json`) and queries Anthropic's OAuth usage endpoint.
+
+### Antigravity
+
+Requires the Antigravity CLI (`agy`).
+
+1. Install the Antigravity CLI so `agy` is available on your `PATH` (or in
+   `~/.local/bin` / `~/.antigravity/bin`).
+2. Sign in by running `agy`.
+
+Headroom runs `agy usage --json` to read your usage limits.
+
 ## Layout of the project
 
 | Path | What it holds |
@@ -90,14 +120,7 @@ adapted from [CodexBar](https://github.com/steipete/CodexBar) (MIT license;
 see [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES) and the notices in the source
 files).
 
-- **Claude:** reads the credentials the Claude Code CLI (`claude`) stores in
-  the Keychain or in `~/.claude/.credentials.json`, and asks Anthropic's OAuth
-  usage endpoint. Sign in with `claude` first.
-- **Antigravity:** runs `agy usage --json`. Install and sign in to the
-  Antigravity CLI (`agy`) first.
-
-Each section is only shown when its CLI is installed. Usage is refreshed every
-five minutes.
+Usage is refreshed every five minutes.
 
 For the hover detail, a provider also sets each limit's `window` (its length,
 for the pace lines) and `reset` (resets left to spend), and implements
