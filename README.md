@@ -182,7 +182,9 @@ fetches from a remote. Pass `--force` to rebuild the same commit, or a ref
 | `Tests/HeadroomTests/` | Unit tests (`swift test`) |
 | `Sources/Headroom/DevInstance.swift` | Tells development builds from different checkouts apart |
 | `Sources/Headroom/SettingsView.swift` | Used/left switch, notifications, launch at login |
-| `Resources/Info.plist` | Bundle metadata (`LSUIElement`, bundle id) |
+| `Resources/Info.plist` | Bundle metadata (`LSUIElement`, bundle id, `AppIcon`) |
+| `Resources/AppIcon.icns` | Fallback macOS app icon |
+| `Resources/Assets.car` | Compiled asset catalog holding the app icon |
 | `Scripts/package_app.sh` | Builds `dist/Headroom.app` |
 | `Scripts/install.sh` | Builds local `main`, installs `/Applications/Headroom.app`, and relaunches it |
 | `docs/DESIGN.md` | The design spec with exact sizes |

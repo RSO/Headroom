@@ -131,3 +131,10 @@ image so macOS tints it automatically for every menu bar state.
 Development builds only: the same glyph in system orange instead of a
 template image, so a build from a checkout is easy to tell from the released
 app next to it in the menu bar.
+
+## App icon
+
+The same happy robot head in white centered on a dark graphite macOS squircle
+(824 × 824 continuous rounded square on a 1024 × 1024 canvas with a subtle
+inner rim and drop shadow), stored in `Resources/AppIcon.icns` and
+`Resources/Assets.car`.
