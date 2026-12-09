@@ -87,7 +87,8 @@ The spec is in [docs/DESIGN.md](docs/DESIGN.md). The design renders:
 Neither Claude nor Antigravity has an official public usage API as far as we
 know, so both providers rely on unofficial routes that can break. Parts are
 adapted from [CodexBar](https://github.com/steipete/CodexBar) (MIT license;
-the notices are in the source files).
+see [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES) and the notices in the source
+files).
 
 - **Claude:** reads the credentials the Claude Code CLI (`claude`) stores in
   the Keychain or in `~/.claude/.credentials.json`, and asks Anthropic's OAuth
@@ -95,8 +96,7 @@ the notices are in the source files).
 - **Antigravity:** runs `agy usage --json`. Install and sign in to the
   Antigravity CLI (`agy`) first.
 
-Usage is refreshed every five minutes. Keep the App Sandbox off: running a CLI
-and reading stored credentials do not work inside it.
+Usage is refreshed every five minutes.
 
 For the hover detail, a provider also sets each limit's `window` (its length,
 for the pace lines) and `reset` (resets left to spend), and implements
@@ -112,6 +112,35 @@ for the pace lines) and `reset` (resets left to spend), and implements
 To try the popover without touching the real account, run
 `HEADROOM_SAMPLE_DATA=1 swift run`. It shows placeholder numbers, the footer
 says "Sample data", and "Use" only changes those numbers.
+
+## Credentials and network access
+
+Headroom runs without the macOS App Sandbox so it can invoke the local `claude`
+and `agy` CLIs and read the credentials that `claude` stores. Everything it
+reads and sends is open to inspection in `Sources/Headroom/Providers/`:
+
+- **Claude credentials:** read from the macOS Keychain via
+  `/usr/bin/security find-generic-password` (service `Claude Code-credentials`,
+  or the `CLAUDE_CONFIG_DIR`-scoped variant) with a fallback to
+  `~/.claude/.credentials.json`. When spending a limit reset, it also reads
+  `oauthAccount.organizationUuid` from those credentials or `~/.claude.json`.
+  Headroom never uses or rotates Claude's refresh token directly; if the access
+  token has expired, it runs `claude auth status --json` so the CLI handles
+  refreshing, then re-reads the token.
+- **Claude network requests:** the OAuth bearer token is sent only over HTTPS
+  to `https://api.anthropic.com` (`GET /api/oauth/usage` to read limits, and
+  `POST /api/organizations/<org>/reset_rate_limits` only after you click
+  **Use** and **Confirm** on a reset). Requests use an ephemeral `URLSession`
+  with disk caching disabled, and tokens are never written to logs or disk.
+- **Antigravity:** Headroom does not read Antigravity credentials directly; it
+  only runs `agy usage --json` and parses stdout.
+- **No telemetry:** Headroom makes no other network requests and collects no
+  analytics. Settings and notification state are stored locally in
+  `UserDefaults`.
+
+## License
+
+MIT. See [LICENSE](LICENSE) and [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
 
 ## To do
 
