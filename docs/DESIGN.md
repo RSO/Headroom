@@ -49,7 +49,9 @@ a mix of dates and durations.
 ## Hover detail
 
 Resting the pointer on a limit row opens a standard popover beside the window,
-with its arrow on that row. The row gets a faint highlight while it is open.
+with its arrow on that row. The row gets a faint highlight the moment the
+pointer enters it, like a menu item whose submenu is about to open, and keeps
+it while the detail is open.
 An unused limit without resets has no detail.
 
 | Line | Example | Meaning |
@@ -75,9 +77,11 @@ Several resets of one kind are counted together; the expiry is that of the one
 `Use` spends next. For Claude, a weekly reset shows on Weekly, a Fable reset on
 Fable · Weekly and a 5-hour reset on 5-hour.
 
-Timing: the detail opens after the pointer rests 0.35 s on a row, and switches
-or closes 0.25 s after the pointer leaves, so the pointer can cross from the
-row to the detail and sweeping over the list does not flash details.
+Timing: the highlight is immediate. The detail opens after the pointer rests
+0.35 s on a row, and switches or closes 0.25 s after the pointer leaves, so
+the pointer can cross from the row to the detail and sweeping over the list
+does not flash details. The detail has no loading state: its numbers are
+already in memory, the wait is only there to tell resting from passing.
 
 Text is 12 regular, labels secondary; the reset line is 11 secondary. 12
 padding, 6 between lines, 14 between label and value.

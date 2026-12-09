@@ -35,7 +35,7 @@ struct LimitRow: View {
         // there, and halfway to the next row, so there is no dead zone between rows.
         .padding(.horizontal, 14)
         .padding(.vertical, 6)
-        .background(showsDetail ? AnyShapeStyle(.quaternary.opacity(0.5)) : AnyShapeStyle(.clear))
+        .background(isHighlighted ? AnyShapeStyle(.quaternary.opacity(0.5)) : AnyShapeStyle(.clear))
         .contentShape(Rectangle())
         .onHover { inside in
             guard hasDetail || !inside else { return }
@@ -56,6 +56,10 @@ struct LimitRow: View {
 
     private var showsDetail: Bool {
         hasDetail && hover.limitID == limit.id
+    }
+
+    private var isHighlighted: Bool {
+        hasDetail && hover.highlightedRow == limit.id
     }
 
     private var detailShown: Binding<Bool> {

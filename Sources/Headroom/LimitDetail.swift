@@ -149,8 +149,16 @@ private extension View {
 @Observable
 final class HoverDetail {
     private(set) var limitID: Limit.ID?
+    /// The row under the pointer, set at once.
+    private var hoveredRow: Limit.ID?
 
-    @ObservationIgnored private var hoveredRow: Limit.ID?
+    /// The row to highlight. It follows the pointer at once, so a row answers
+    /// before its detail opens, and stays on the open detail's row while the
+    /// pointer is in the detail or on its way there.
+    var highlightedRow: Limit.ID? {
+        hoveredRow ?? limitID
+    }
+
     @ObservationIgnored private var overDetail = false
     @ObservationIgnored private var pending: Task<Void, Never>?
 
