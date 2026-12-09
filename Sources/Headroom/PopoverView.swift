@@ -101,30 +101,22 @@ struct PopoverView: View {
         let status = statusText(now: now)
         return VStack(alignment: .leading, spacing: 0) {
             DevInstanceLabel()
-            HStack {
+            MenuRowButton(isDisabled: store.isRefreshing) {
+                Task { await store.refresh(force: true) }
+            } content: { highlighted in
                 Text(status)
                     .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(highlighted ? Color.white : Color.secondary)
                     .lineLimit(1)
-                    .help(status)
                 Spacer(minLength: 8)
-                Button {
-                    Task { await store.refresh(force: true) }
-                } label: {
-                    Image(systemName: "arrow.clockwise")
-                        .font(.system(size: 11, weight: .medium))
-                        .frame(width: 22, height: 22)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(.secondary)
-                .disabled(store.isRefreshing)
-                .keyboardShortcut("r", modifiers: .command)
-                .accessibilityLabel("Refresh")
+                Image(systemName: "arrow.clockwise")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(highlighted ? Color.white.opacity(0.85) : Color.secondary)
             }
-            .padding(.leading, 9)
-            .padding(.trailing, 2)
-            .frame(height: 24)
+            .help(status)
+            .keyboardShortcut("r", modifiers: .command)
+            .accessibilityLabel("Refresh")
+            .accessibilityValue(status)
 
             Divider()
                 .padding(.horizontal, 9)
@@ -167,26 +159,55 @@ struct MenuRow: View {
     let title: String
     let shortcut: String
     let action: () -> Void
+
+    var body: some View {
+        MenuRowButton(action: action) { highlighted in
+            Text(title)
+                .foregroundStyle(highlighted ? Color.white : Color.primary)
+            Spacer(minLength: 8)
+            Text(shortcut)
+                .foregroundStyle(highlighted ? Color.white.opacity(0.85) : Color.secondary)
+        }
+    }
+}
+
+/// Shared menu-style button chrome for actionable rows in the popover footer.
+struct MenuRowButton<Content: View>: View {
+    let isDisabled: Bool
+    let action: () -> Void
+    @ViewBuilder let content: (_ highlighted: Bool) -> Content
     @State private var hovering = false
+
+    init(
+        isDisabled: Bool = false,
+        action: @escaping () -> Void,
+        @ViewBuilder content: @escaping (_ highlighted: Bool) -> Content
+    ) {
+        self.isDisabled = isDisabled
+        self.action = action
+        self.content = content
+    }
+
+    private var highlighted: Bool {
+        hovering && !isDisabled
+    }
 
     var body: some View {
         Button(action: action) {
             HStack {
-                Text(title)
-                    .foregroundStyle(hovering ? Color.white : Color.primary)
-                Spacer(minLength: 8)
-                Text(shortcut)
-                    .foregroundStyle(hovering ? Color.white.opacity(0.85) : Color.secondary)
+                content(highlighted)
             }
             .padding(.horizontal, 9)
             .frame(height: 24)
             .background(
-                hovering ? Color.accentColor : Color.clear,
+                highlighted ? Color.accentColor : Color.clear,
                 in: RoundedRectangle(cornerRadius: 6, style: .continuous)
             )
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .disabled(isDisabled)
         .onHover { hovering = $0 }
+        .onDisappear { hovering = false }
     }
 }
