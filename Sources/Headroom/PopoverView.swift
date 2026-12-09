@@ -7,6 +7,7 @@ struct PopoverView: View {
     @AppStorage(SettingsKey.showRemaining) private var showRemaining = false
     @Environment(\.openSettings) private var openSettings
     @Environment(\.dismiss) private var dismiss
+    @State private var hover = HoverDetail()
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
@@ -21,6 +22,7 @@ struct PopoverView: View {
         .font(.system(size: 13))
         .frame(width: 300)
         .task { await store.refreshIfStale() }
+        .onDisappear { hover.close() }
     }
 
     private func sections(now: Date) -> some View {
@@ -45,7 +47,10 @@ struct PopoverView: View {
                     }
                     VStack(alignment: .leading, spacing: 12) {
                         ForEach(subscription.limits) { limit in
-                            LimitRow(limit: limit, showRemaining: showRemaining, now: now)
+                            LimitRow(limit: limit, showRemaining: showRemaining, now: now, hover: hover) {
+                                // The open detail describes the window that the reset just ended.
+                                if await store.useReset(on: limit) { hover.close() }
+                            }
                         }
                     }
                 }
