@@ -6,6 +6,7 @@ struct PopoverView: View {
     let store: UsageStore
     @AppStorage(SettingsKey.showRemaining) private var showRemaining = false
     @Environment(\.openSettings) private var openSettings
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -81,6 +82,9 @@ struct PopoverView: View {
                 .padding(.vertical, 5)
 
             MenuRow(title: "Settings…", shortcut: "⌘,") {
+                // Close like a menu would, so Settings is the only window left
+                // for Escape to act on.
+                dismiss()
                 NSApp.activate(ignoringOtherApps: true)
                 openSettings()
             }
