@@ -1,13 +1,13 @@
 # Headroom
 
 A minimal macOS menu bar app that shows one bar per usage limit for your AI
-subscriptions. For now: Claude and Antigravity.
+subscriptions. For now: Claude, Antigravity and Codex.
 
 | Dark | Light |
 | --- | --- |
 | ![Headroom design, dark](docs/reference/design-dark.png) | ![Headroom design, light](docs/reference/design-light.png) |
 
-**Status:** builds and runs, and shows live usage for Claude and Antigravity.
+**Status:** builds and runs, and shows live usage for Claude, Antigravity and Codex.
 
 ## Run
 
@@ -50,11 +50,11 @@ is the real one: normal icon, no branch line, normal settings.
 
 ## Providers
 
-Headroom only shows sections for CLIs it finds installed on your Mac
+Headroom only shows sections for tools it finds installed on your Mac
 (`~/.local/bin`, `~/.claude/local`, Homebrew, `/usr/local/bin`,
-`~/.antigravity/bin`, `~/.npm-global/bin`, or anywhere on `PATH`). Once a CLI is
-installed and signed in, refresh (`⌘R`) or wait for the next 5-minute poll for
-its section to appear.
+`~/.antigravity/bin`, `~/.npm-global/bin`, `/Applications/Codex.app`, or
+anywhere on `PATH`). Once a provider is installed and signed in, refresh
+(`⌘R`) or wait for the next 5-minute poll for its section to appear.
 
 ### Claude
 
@@ -78,6 +78,18 @@ Requires the Antigravity CLI (`agy`).
 
 Headroom runs `agy usage --json` to read your usage limits.
 
+### Codex
+
+Requires the Codex CLI (`codex`) or the Codex desktop app (`Codex.app`).
+
+1. Install `codex` (or `Codex.app`).
+2. Sign in by running `codex login` (or signing in to the Codex app).
+
+Headroom reads `~/.codex/auth.json` (respecting `CODEX_HOME` and
+`chatgpt_base_url` in `config.toml`) and queries ChatGPT's `wham/usage`
+endpoint, falling back to `codex app-server` JSON-RPC when credentials are
+missing or need refresh.
+
 ## Layout of the project
 
 | Path | What it holds |
@@ -88,12 +100,12 @@ Headroom runs `agy usage --json` to read your usage limits.
 | `Sources/Headroom/LimitDetail.swift` | The hover detail of a row: pace, reset time, "Use" a reset |
 | `Sources/Headroom/Pace.swift` | Where a limit is heading at its current rate |
 | `Sources/Headroom/MenuBarIcon.swift` | The robot menu bar glyph |
-| `Sources/Headroom/ProviderLogo.swift` | The Claude and Antigravity logos, drawn from vector paths |
+| `Sources/Headroom/ProviderLogo.swift` | The Claude, Antigravity and Codex logos, drawn from vector paths |
 | `Sources/Headroom/Models.swift` | `Subscription`, `Limit` and `LimitReset` |
 | `Sources/Headroom/UsageStore.swift` | Observable store, refreshes every 5 minutes |
 | `Sources/Headroom/LimitNotifier.swift` | macOS notifications at 90% used when the reset isn't soon |
 | `Sources/Headroom/UsageProvider.swift` | Data source protocol and the placeholder provider |
-| `Sources/Headroom/Providers/` | The live Claude and Antigravity providers and their shared helpers |
+| `Sources/Headroom/Providers/` | The live Claude, Antigravity and Codex providers and their shared helpers |
 | `Tests/HeadroomTests/` | Unit tests (`swift test`) |
 | `Sources/Headroom/DevInstance.swift` | Tells development builds from different checkouts apart |
 | `Sources/Headroom/SettingsView.swift` | Used/left switch, notifications, launch at login |
@@ -114,8 +126,8 @@ The spec is in [docs/DESIGN.md](docs/DESIGN.md). The design renders:
 
 ## Where the numbers come from
 
-Neither Claude nor Antigravity has an official public usage API as far as we
-know, so both providers rely on unofficial routes that can break. Parts are
+Neither Claude, Antigravity nor Codex has an official public usage API as far as we
+know, so all providers rely on unofficial routes that can break. Parts are
 adapted from [CodexBar](https://github.com/steipete/CodexBar) (MIT license;
 see [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES) and the notices in the source
 files).
@@ -131,7 +143,7 @@ for the pace lines) and `reset` (resets left to spend), and implements
   5-hour reset on 5-hour. "Use" and then "Confirm" sends the same claim request
   as `/limit-reset` in the Claude Code CLI. This spends a real reset and cannot
   be undone.
-- **Antigravity:** has no resets.
+- **Antigravity and Codex:** have no spendable resets.
 
 To try the popover without touching the real account, run
 `HEADROOM_SAMPLE_DATA=1 swift run`. It shows placeholder numbers, the footer
@@ -139,8 +151,8 @@ says "Sample data", and "Use" only changes those numbers.
 
 ## Credentials and network access
 
-Headroom runs without the macOS App Sandbox so it can invoke the local `claude`
-and `agy` CLIs and read the credentials that `claude` stores. Everything it
+Headroom runs without the macOS App Sandbox so it can invoke the local `claude`,
+`agy` and `codex` CLIs and read the credentials that `claude` and `codex` store. Everything it
 reads and sends is open to inspection in `Sources/Headroom/Providers/`:
 
 - **Claude credentials:** read from the macOS Keychain via
@@ -158,6 +170,16 @@ reads and sends is open to inspection in `Sources/Headroom/Providers/`:
   with disk caching disabled, and tokens are never written to logs or disk.
 - **Antigravity:** Headroom does not read Antigravity credentials directly; it
   only runs `agy usage --json` and parses stdout.
+- **Codex credentials and network requests:** active only when the `codex` CLI
+  or `Codex.app` is installed. Reads `~/.codex/auth.json` (or
+  `$CODEX_HOME/auth.json`, with `~/.config/codex/auth.json` fallback) and sends
+  the bearer token over HTTPS to `https://chatgpt.com/backend-api/wham/usage`
+  (or the `chatgpt_base_url` configured in `config.toml`; PAT tokens also query
+  `https://auth.openai.com/api/accounts/v1/user-auth-credential/whoami`).
+  Headroom never rotates Codex's refresh token directly; when credentials are
+  missing or need refresh, it falls back to `codex -s read-only -a never
+  app-server` (`account/rateLimits/read`). Requests use an ephemeral
+  `URLSession` with caching and cookies disabled.
 - **No telemetry:** Headroom makes no other network requests and collects no
   analytics. Settings and notification state are stored locally in
   `UserDefaults`.

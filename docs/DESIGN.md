@@ -22,7 +22,8 @@ hiding unused limits.
 2. No spend, token counts, charts, tabs, plan names or account names.
 3. Follow macOS conventions: system font, system colors, automatic light and
    dark, a standard Settings… / Quit footer with the usual shortcuts.
-4. Two subscriptions for now: Claude and Antigravity.
+4. Three subscriptions for now: Claude, Antigravity and Codex (shown only
+   when the Codex CLI or Codex desktop app is installed).
 
 ## Content
 
@@ -30,6 +31,7 @@ hiding unused limits.
 | --- | --- |
 | Claude | Weekly; Fable · Weekly |
 | Antigravity | Gemini · 5-hour; Gemini · Weekly; Claude & GPT · 5-hour; Claude & GPT · Weekly |
+| Codex | 5-hour; Weekly (plus model-scoped limits such as Spark · 5-hour / Spark · Weekly when present) |
 
 A section is only shown when its CLI (`claude` or `agy`) is installed. Only
 limits with usage are shown; unused limits (`0% used`) are hidden, and a
@@ -115,8 +117,9 @@ Popover, 300 wide, height from content:
   90% used system red. The percentage text always carries the same
   information, so color is never the only signal.
 - Provider logos: each provider's own mark in its own colors (Claude's spark
-  in `#D97757`, Antigravity's arch with its color blend), the same in light
-  and dark. They are the only non-system colors in the popover.
+  in `#D97757`, Antigravity's arch with its color blend, OpenAI's blossom in
+  the system label color for Codex). The colored marks are the only non-system
+  colors in the popover.
 - Background: the menu bar window's own material. Do not paint a custom one.
 
 ## Menu bar icon

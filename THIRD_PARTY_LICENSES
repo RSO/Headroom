@@ -5,7 +5,9 @@ Headroom incorporates or adapts portions of the following third-party software:
 --------------------------------------------------------------------------------
 CodexBar (https://github.com/steipete/CodexBar)
 Used in: Sources/Headroom/Providers/ClaudeUsageProvider.swift,
-         Sources/Headroom/Providers/AntigravityUsageProvider.swift
+         Sources/Headroom/Providers/AntigravityUsageProvider.swift,
+         Sources/Headroom/Providers/CodexUsageProvider.swift,
+         Sources/Headroom/ProviderLogo.swift
 
 MIT License
 
