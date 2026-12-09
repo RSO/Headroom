@@ -104,11 +104,13 @@ Popover, 300 wide, height from content:
   (`arrow.triangle.branch`) and the branch name (11 secondary) above the
   status line. The released app does not have it.
 - Footer status line: menu-style refresh row, 24 high, 9 horizontal padding,
-  6 corner radius, accent highlight on hover; `Updated 2 minutes ago` (11
-  secondary) on the left and a refresh glyph (`arrow.clockwise`) on the right.
+  6 corner radius, faint neutral highlight on hover (matching limit rows);
+  `Updated 2 minutes ago` (11 secondary) on the left and a refresh glyph
+  (`arrow.clockwise`) on the right.
 - Inset hairline divider (9 inset, 5 above and below).
 - `Settings…` with `⌘,` and `Quit Headroom` with `⌘Q`: menu-style rows,
-  24 high, 9 horizontal padding, 6 corner radius, accent highlight on hover.
+  24 high, 9 horizontal padding, 6 corner radius, faint neutral highlight on
+  hover (matching limit rows).
 
 ## Color
 
