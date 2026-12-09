@@ -46,8 +46,8 @@ agent may be using its instance while you work.
 - `swift run` quits the previous instance from the same checkout when it
   starts. You do not need to stop the old one first.
 - Never quit Headroom by name (`pkill Headroom`, `killall Headroom`). That
-  also kills the instances of other checkouts. Stop the process you started,
-  or run `pkill -f "^$PWD/.build/.*/Headroom$"`.
+  also kills the instances of other checkouts. Run
+  `bash Scripts/stop_dev.sh`, which stops only this checkout's instances.
 - `Scripts/package_app.sh` in a linked worktree builds an app with its own
   bundle id, so it can also run next to the others.
 - All instances share one screen. Only one popover can be open at a time, so
