@@ -4,7 +4,8 @@ The target is `reference/design-dark.png` (and `reference/design-light.png`).
 Those two images were rendered from the design mockup with a fallback font; in
 the real app the text is San Francisco, so letter shapes differ slightly.
 Everything else (layout, spacing, sizes, hierarchy) should match.
-The renders predate the provider logos in front of the section titles.
+The renders predate the provider logos in front of the section titles and
+hiding unused limits.
 
 ## Reference images
 
@@ -30,10 +31,13 @@ The renders predate the provider logos in front of the section titles.
 | Claude | Weekly; Fable · Weekly |
 | Antigravity | Gemini · 5-hour; Gemini · Weekly; Claude & GPT · 5-hour; Claude & GPT · Weekly |
 
+Only limits with usage are shown; unused limits (`0% used`) are hidden, and a
+section with no used limits is omitted. When no subscription has usage yet, the
+body shows `No usage yet`.
+
 Each row shows:
 
-- the limit name (left) and `Resets in 2d 16h` (right). A limit whose window
-  has not started shows `Unused` instead.
+- the limit name (left) and `Resets in 2d 16h` (right).
 - a bar and `9% used` (or `91% left` when the "Bars show" setting is "Left").
 
 All reset times in the rows are countdowns (`2d 16h`, `2h 30m`, `12m`), never
