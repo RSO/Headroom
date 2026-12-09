@@ -43,10 +43,10 @@ installed, and `uninstall` removes the agents. Leave "Launch at login" off in
 this copy: launchd already starts it.
 
 Builds from several checkouts (git worktrees) can run side by side. A build
-run from a checkout keeps its own settings and shows its branch in the popover
-footer, and `swift run` only replaces the previous instance from the same
-checkout. An app packaged in the main checkout is the real one: no branch
-line, normal settings.
+run from a checkout keeps its own settings, has an orange menu bar icon and
+shows its branch in the popover footer, and `swift run` only replaces the
+previous instance from the same checkout. An app packaged in the main checkout
+is the real one: normal icon, no branch line, normal settings.
 
 ## Layout of the project
 

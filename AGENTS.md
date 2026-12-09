@@ -47,8 +47,8 @@ Several git worktrees are often built and run at the same time, and another
 agent may be using its instance while you work.
 
 - A build run from a checkout is a development instance (`DevInstance.swift`).
-  It keeps its own settings and shows its branch at the top of the popover
-  footer. Its menu bar item's accessibility label is
+  It keeps its own settings, has an orange menu bar icon and shows its branch
+  at the top of the popover footer. Its menu bar item's accessibility label is
   `Headroom (<branch>), usage limits`; use that to find yours.
 - `swift run` quits the previous instance from the same checkout when it
   starts. You do not need to stop the old one first.
@@ -59,8 +59,8 @@ agent may be using its instance while you work.
   bundle id, so it can also run next to the others.
 - The owner's own copy is `/Applications/Headroom.app`. launchd keeps it
   running and `Scripts/autoupdate.sh` rebuilds it when main moves. Do not
-  quit, replace or reinstall it. It has no branch line, and its accessibility
-  label is `Headroom, usage limits`.
+  quit, replace or reinstall it. Its icon is the normal template one, it has
+  no branch line, and its accessibility label is `Headroom, usage limits`.
 - All instances share one screen. Only one popover can be open at a time, so
   do not take full-screen screenshots or assume the open popover is yours.
 

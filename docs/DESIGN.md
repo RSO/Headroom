@@ -121,3 +121,7 @@ Popover, 300 wide, height from content:
 A minimal happy robot head resembling Omarchy's Agents icon (domed head, side
 ears, top antenna, happy `^ ^` chevron eyes), drawn in an 18 × 18 template
 image so macOS tints it automatically for every menu bar state.
+
+Development builds only: the same glyph in system orange instead of a
+template image, so a build from a checkout is easy to tell from the released
+app next to it in the menu bar.
