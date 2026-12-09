@@ -93,6 +93,7 @@ final class UsageStore {
         }
 
         var anySucceeded = false
+        var anyData = false
         var freshSubscriptions: [Subscription] = []
         var errors: [String] = []
 
@@ -102,11 +103,14 @@ final class UsageStore {
                 cachedByProvider[index] = subs
                 freshSubscriptions.append(contentsOf: subs)
                 anySucceeded = true
-                let summary = subs.map { sub in
-                    let parts = sub.limits.map { "\($0.name)=\(Int(($0.used * 100).rounded()))%" }
-                    return "\(sub.name)[\(parts.joined(separator: ", "))]"
-                }.joined(separator: "; ")
-                Self.log.info("Fetched \(summary, privacy: .public)")
+                if !subs.isEmpty {
+                    anyData = true
+                    let summary = subs.map { sub in
+                        let parts = sub.limits.map { "\($0.name)=\(Int(($0.used * 100).rounded()))%" }
+                        return "\(sub.name)[\(parts.joined(separator: ", "))]"
+                    }.joined(separator: "; ")
+                    Self.log.info("Fetched \(summary, privacy: .public)")
+                }
             case let .failure(error):
                 if error is CancellationError { continue }
                 let message = error.localizedDescription
@@ -116,7 +120,7 @@ final class UsageStore {
         }
 
         subscriptions = cachedByProvider.flatMap { $0 }
-        if anySucceeded {
+        if anyData || (anySucceeded && errors.isEmpty) {
             lastUpdated = Date()
             notifier?.check(subscriptions: freshSubscriptions)
         }

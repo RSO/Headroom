@@ -73,14 +73,27 @@ struct ClaudeUsageProvider: UsageProvider {
         return URLSession(configuration: config)
     }()
 
+    static let cliName = "claude"
+
+    private let resolveCLI: @Sendable () -> String?
+
+    init(resolveCLI: @escaping @Sendable () -> String? = { CLIProcess.resolveBinary(named: Self.cliName) }) {
+        self.resolveCLI = resolveCLI
+    }
+
     private static let state = ProviderState()
 
     func fetch() async throws -> [Subscription] {
+        guard let cliPath = resolveCLI() else {
+            await Self.state.clearCLIVersion()
+            return []
+        }
+
         var credentials = try await Self.loadCredentials()
 
         if credentials.isExpired {
             Self.log.info("Claude access token expired; checking claude CLI auth")
-            if let refreshed = try await Self.delegateRefreshIfNeeded(previousToken: credentials.accessToken) {
+            if let refreshed = try await Self.delegateRefreshIfNeeded(previousToken: credentials.accessToken, executable: cliPath) {
                 credentials = refreshed
             } else {
                 throw ProviderError.sessionExpired
@@ -88,14 +101,14 @@ struct ClaudeUsageProvider: UsageProvider {
         }
 
         do {
-            let limits = try await Self.fetchUsage(accessToken: credentials.accessToken)
+            let limits = try await Self.fetchUsage(accessToken: credentials.accessToken, executable: cliPath)
             return [Subscription(id: "claude", name: "Claude", logo: .claude, limits: limits)]
         } catch ProviderError.sessionExpired {
             // One retry after asking claude CLI to touch its auth state.
-            if let refreshed = try await Self.delegateRefreshIfNeeded(previousToken: credentials.accessToken),
+            if let refreshed = try await Self.delegateRefreshIfNeeded(previousToken: credentials.accessToken, executable: cliPath),
                refreshed.accessToken != credentials.accessToken
             {
-                let limits = try await Self.fetchUsage(accessToken: refreshed.accessToken)
+                let limits = try await Self.fetchUsage(accessToken: refreshed.accessToken, executable: cliPath)
                 return [Subscription(id: "claude", name: "Claude", logo: .claude, limits: limits)]
             }
             throw ProviderError.sessionExpired
@@ -108,10 +121,11 @@ struct ClaudeUsageProvider: UsageProvider {
     /// "Confirm" button in the hover detail may lead here, and tests must not.
     func useReset(on limit: Limit) async throws {
         guard let grantID = limit.reset?.id else { throw ProviderError.noReset }
+        let cliPath = resolveCLI() ?? Self.cliName
 
         var credentials = try await Self.loadCredentials()
         if credentials.isExpired {
-            guard let refreshed = try await Self.delegateRefreshIfNeeded(previousToken: credentials.accessToken) else {
+            guard let refreshed = try await Self.delegateRefreshIfNeeded(previousToken: credentials.accessToken, executable: cliPath) else {
                 throw ProviderError.sessionExpired
             }
             credentials = refreshed
@@ -124,7 +138,7 @@ struct ClaudeUsageProvider: UsageProvider {
         // claim has a definite answer, so that trying again after a lost
         // response cannot spend a second reset.
         let requestID = await Self.state.claimRequestID(for: grantID)
-        let version = await Self.detectCLIVersion()
+        let version = await Self.detectCLIVersion(executable: cliPath)
         let request = try Self.resetRequest(
             organization: organization,
             grantID: grantID,
@@ -246,7 +260,7 @@ struct ClaudeUsageProvider: UsageProvider {
 
     // MARK: - HTTP fetch
 
-    private static func fetchUsage(accessToken: String) async throws -> [Limit] {
+    private static func fetchUsage(accessToken: String, executable: String = cliName) async throws -> [Limit] {
         if !RefreshContext.isUserInitiated,
            let blockedUntil = await state.rateLimitBlockedUntil(now: Date())
         {
@@ -254,7 +268,7 @@ struct ClaudeUsageProvider: UsageProvider {
             throw ProviderError.rateLimited(retryAfter: blockedUntil)
         }
 
-        let version = await detectCLIVersion()
+        let version = await detectCLIVersion(executable: executable)
         let primaryUA = "claude-cli/\(version) (external, cli)"
         let fallbackUA = "claude-code/\(version)"
 
@@ -339,12 +353,12 @@ struct ClaudeUsageProvider: UsageProvider {
         return formatter.date(from: raw)
     }
 
-    private static func detectCLIVersion() async -> String {
+    private static func detectCLIVersion(executable: String = cliName) async -> String {
         if let cached = await state.cachedCLIVersion() {
             return cached
         }
         var detected = fallbackCLIVersion
-        if let output = try? await CLIProcess.run(executable: "claude", arguments: ["--version"], timeout: 5),
+        if let output = try? await CLIProcess.run(executable: executable, arguments: ["--version"], timeout: 5),
            output.exitCode == 0,
            let text = String(data: output.stdout, encoding: .utf8),
            let firstToken = text.split(whereSeparator: \.isWhitespace).first,
@@ -502,13 +516,13 @@ struct ClaudeUsageProvider: UsageProvider {
 
     /// Never consumes Claude CLI's refresh token directly (which rotates and breaks `claude`).
     /// Instead, asks `claude auth status --json` to verify/touch auth, then re-reads Keychain.
-    private static func delegateRefreshIfNeeded(previousToken: String) async throws -> Credentials? {
+    private static func delegateRefreshIfNeeded(previousToken: String, executable: String = cliName) async throws -> Credentials? {
         guard await state.shouldAttemptAuthTouch(cooldown: authTouchCooldown) else {
             return nil
         }
 
         if let output = try? await CLIProcess.run(
-            executable: "claude",
+            executable: executable,
             arguments: ["auth", "status", "--json"],
             timeout: 8
         ) {
@@ -859,6 +873,7 @@ private actor ProviderState {
 
     func cachedCLIVersion() -> String? { cliVersion }
     func setCLIVersion(_ version: String) { cliVersion = version }
+    func clearCLIVersion() { cliVersion = nil }
 
     func rateLimitBlockedUntil(now: Date) -> Date? {
         guard let blockedUntil else { return nil }

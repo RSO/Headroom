@@ -7,7 +7,6 @@ import OSLog
 /// Fetches live Antigravity usage limits by running `agy usage --json`.
 struct AntigravityUsageProvider: UsageProvider {
     enum ProviderError: LocalizedError, Sendable {
-        case cliNotFound
         case notSignedIn
         case commandFailed(String)
         case invalidResponse
@@ -15,8 +14,6 @@ struct AntigravityUsageProvider: UsageProvider {
 
         var errorDescription: String? {
             switch self {
-            case .cliNotFound:
-                return "Antigravity CLI (`agy`) not found"
             case .notSignedIn:
                 return "Antigravity not signed in — run `agy`"
             case let .commandFailed(detail):
@@ -29,18 +26,30 @@ struct AntigravityUsageProvider: UsageProvider {
         }
     }
 
+    static let cliName = "agy"
+
+    private let resolveCLI: @Sendable () -> String?
+
+    init(resolveCLI: @escaping @Sendable () -> String? = { CLIProcess.resolveBinary(named: Self.cliName) }) {
+        self.resolveCLI = resolveCLI
+    }
+
     private static let log = Logger(subsystem: "io.github.rso.headroom", category: "antigravity")
 
     func fetch() async throws -> [Subscription] {
+        guard let cliPath = resolveCLI() else {
+            return []
+        }
+
         let output: CLIProcess.Output
         do {
             output = try await CLIProcess.run(
-                executable: "agy",
+                executable: cliPath,
                 arguments: ["usage", "--json"],
                 timeout: 15
             )
         } catch CLIProcess.Error.executableNotFound {
-            throw ProviderError.cliNotFound
+            return []
         }
 
         guard output.exitCode == 0 else {

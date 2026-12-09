@@ -44,8 +44,16 @@ struct PopoverView: View {
         let visible = visibleSubscriptions
         return VStack(alignment: .leading, spacing: 12) {
             if store.subscriptions.isEmpty {
-                Text(store.lastError ?? "Loading…")
-                    .foregroundStyle(.secondary)
+                if let error = store.lastError {
+                    Text(error)
+                        .foregroundStyle(.secondary)
+                } else if store.lastUpdated == nil {
+                    Text("Loading…")
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text("No `claude` or `agy` CLI found.")
+                        .foregroundStyle(.secondary)
+                }
             } else if visible.isEmpty {
                 Text("No usage yet")
                     .foregroundStyle(.secondary)

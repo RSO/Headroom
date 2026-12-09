@@ -57,6 +57,7 @@ enum CLIProcess {
 
         let extra = [
             "\(home)/.local/bin",
+            "\(home)/.claude/local",
             "/opt/homebrew/bin",
             "/usr/local/bin",
             "\(home)/.antigravity/bin",
@@ -75,17 +76,25 @@ enum CLIProcess {
         return result
     }
 
+    private static func isExecutableRegularFile(atPath path: String, fileManager: FileManager) -> Bool {
+        var isDirectory: ObjCBool = false
+        guard fileManager.fileExists(atPath: path, isDirectory: &isDirectory), !isDirectory.boolValue else {
+            return false
+        }
+        return fileManager.isExecutableFile(atPath: path)
+    }
+
     static func resolveBinary(
         named name: String,
         environment: [String: String] = ProcessInfo.processInfo.environment,
         fileManager: FileManager = .default
     ) -> String? {
         if name.contains("/") {
-            return fileManager.isExecutableFile(atPath: name) ? name : nil
+            return isExecutableRegularFile(atPath: name, fileManager: fileManager) ? name : nil
         }
         for directory in searchDirectories(environment: environment) {
             let candidate = URL(fileURLWithPath: directory).appendingPathComponent(name).path
-            if fileManager.isExecutableFile(atPath: candidate) {
+            if isExecutableRegularFile(atPath: candidate, fileManager: fileManager) {
                 return candidate
             }
         }
@@ -106,17 +115,8 @@ enum CLIProcess {
         environment: [String: String]? = nil,
         timeout: TimeInterval = 15
     ) async throws -> Output {
-        let resolved: String
-        if executable.contains("/") {
-            guard FileManager.default.isExecutableFile(atPath: executable) else {
-                throw Error.executableNotFound(executable)
-            }
-            resolved = executable
-        } else {
-            guard let found = resolveBinary(named: executable) else {
-                throw Error.executableNotFound(executable)
-            }
-            resolved = found
+        guard let resolved = resolveBinary(named: executable) else {
+            throw Error.executableNotFound(executable)
         }
 
         let displayName = URL(fileURLWithPath: resolved).lastPathComponent
