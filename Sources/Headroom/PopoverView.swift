@@ -112,6 +112,10 @@ struct PopoverView: View {
             return "Couldn’t update: \(error)"
         }
         guard let updated = store.lastUpdated else { return "Updating…" }
+        if SampleUsageProvider.isRequested {
+            // Never let placeholder numbers pass for live ones.
+            return "Sample data"
+        }
         if now.timeIntervalSince(updated) < 45 {
             return "Updated just now"
         }

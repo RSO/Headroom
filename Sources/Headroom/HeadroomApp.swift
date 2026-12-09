@@ -4,10 +4,11 @@ import SwiftUI
 @main
 struct HeadroomApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @State private var store = UsageStore(providers: [
-        ClaudeUsageProvider(),
-        AntigravityUsageProvider(),
-    ])
+    @State private var store = UsageStore(
+        providers: SampleUsageProvider.isRequested
+            ? [SampleUsageProvider()]
+            : [ClaudeUsageProvider(), AntigravityUsageProvider()]
+    )
 
     var body: some Scene {
         MenuBarExtra {

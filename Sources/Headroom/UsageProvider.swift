@@ -29,6 +29,10 @@ enum UsageError: LocalizedError {
 /// Placeholder data matching docs/reference/design-dark.png. NOT live data.
 /// Using a reset only changes these in-memory numbers.
 actor SampleUsageProvider: UsageProvider {
+    /// Run with `HEADROOM_SAMPLE_DATA=1` to use these numbers instead of the
+    /// live sources, e.g. to try the "Use" button without spending a reset.
+    static let isRequested = ProcessInfo.processInfo.environment["HEADROOM_SAMPLE_DATA"] == "1"
+
     /// Resets spent per limit since launch.
     private var spent: [Limit.ID: Int] = [:]
 

@@ -22,6 +22,13 @@ Rules for this project:
 - New data sources implement `UsageProvider` and return `[Subscription]`.
   Views do not fetch.
 - `SampleUsageProvider` is placeholder data. Do not present it as live.
+  `HEADROOM_SAMPLE_DATA=1 swift run` runs on it; the footer then says
+  "Sample data".
+- Limit resets are scarce and a spent one does not come back. Never send the
+  claim request (`ClaudeUsageProvider.useReset`) and never click "Confirm" in
+  the hover detail of a build that runs on live data. Tests build the request
+  but do not send it. To try the "Use" button, run with
+  `HEADROOM_SAMPLE_DATA=1`.
 
 Build and check:
 
