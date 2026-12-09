@@ -9,19 +9,21 @@ struct PopoverView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            sections
-                .padding(EdgeInsets(top: 14, leading: 14, bottom: 12, trailing: 14))
-            Divider()
-            footer
-                .padding(5)
+        TimelineView(.periodic(from: .now, by: 60)) { context in
+            VStack(alignment: .leading, spacing: 0) {
+                sections(now: context.date)
+                    .padding(EdgeInsets(top: 14, leading: 14, bottom: 12, trailing: 14))
+                Divider()
+                footer(now: context.date)
+                    .padding(5)
+            }
         }
         .font(.system(size: 13))
         .frame(width: 300)
-        .task { await store.refresh() }
+        .task { await store.refreshIfStale() }
     }
 
-    private var sections: some View {
+    private func sections(now: Date) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             if store.subscriptions.isEmpty {
                 Text(store.lastError ?? "Loading…")
@@ -43,7 +45,7 @@ struct PopoverView: View {
                     }
                     VStack(alignment: .leading, spacing: 12) {
                         ForEach(subscription.limits) { limit in
-                            LimitRow(limit: limit, showRemaining: showRemaining)
+                            LimitRow(limit: limit, showRemaining: showRemaining, now: now)
                         }
                     }
                 }
@@ -51,17 +53,19 @@ struct PopoverView: View {
         }
     }
 
-    private var footer: some View {
-        VStack(alignment: .leading, spacing: 0) {
+    private func footer(now: Date) -> some View {
+        let status = statusText(now: now)
+        return VStack(alignment: .leading, spacing: 0) {
             DevInstanceLabel()
             HStack {
-                Text(statusText)
+                Text(status)
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
+                    .help(status)
                 Spacer(minLength: 8)
                 Button {
-                    Task { await store.refresh() }
+                    Task { await store.refresh(force: true) }
                 } label: {
                     Image(systemName: "arrow.clockwise")
                         .font(.system(size: 11, weight: .medium))
@@ -98,11 +102,14 @@ struct PopoverView: View {
         }
     }
 
-    private var statusText: String {
+    private func statusText(now: Date) -> String {
         if let error = store.lastError {
             return "Couldn’t update: \(error)"
         }
         guard let updated = store.lastUpdated else { return "Updating…" }
+        if now.timeIntervalSince(updated) < 45 {
+            return "Updated just now"
+        }
         return "Updated \(updated.formatted(.relative(presentation: .named)))"
     }
 }

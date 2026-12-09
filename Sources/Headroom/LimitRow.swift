@@ -4,6 +4,7 @@ import SwiftUI
 struct LimitRow: View {
     let limit: Limit
     let showRemaining: Bool
+    var now: Date = Date()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -39,7 +40,7 @@ struct LimitRow: View {
 
     private var resetText: String {
         guard let resetsAt = limit.resetsAt else { return "Unused" }
-        return "Resets in \(Self.countdown(to: resetsAt))"
+        return "Resets in \(Self.countdown(to: resetsAt, from: now))"
     }
 
     /// Accent normally; orange from 75% used, red from 90% used.
