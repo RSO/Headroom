@@ -12,13 +12,6 @@ The renders predate the provider logos in front of the section titles.
 | --- | --- | --- |
 | `reference/design-dark.png` | The Headroom design, dark appearance | **The target.** Match this. |
 | `reference/design-light.png` | The Headroom design, light appearance | **The target** in light mode. |
-| `reference/01-codexbar-too-busy.png` | CodexBar's popover | What to avoid: tabs, spend, tokens, charts, reserve/deficit text. |
-| `reference/02-claude-usage-page.png` | Claude's own usage page | Liked for its cleanliness. Source of the Claude limits. |
-| `reference/03-antigravity-usage-page.png` | Antigravity's usage page | Source of the Antigravity limits. |
-| `reference/04-omarchy-menu.png` | Omarchy's agents menu | Liked for simplicity: label, bar, time, nothing else. |
-
-Note: `01-codexbar-too-busy.png` shows a personal email address. Remove or
-crop it before making this repository public.
 
 ## Principles
 

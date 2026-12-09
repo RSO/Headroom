@@ -71,23 +71,16 @@ is the real one: normal icon, no branch line, normal settings.
 | `Scripts/package_app.sh` | Builds `dist/Headroom.app` |
 | `Scripts/autoupdate.sh` | Installs the app and keeps it on the newest main |
 | `docs/DESIGN.md` | The design spec with exact sizes |
-| `docs/reference/` | Design renders and the reference screenshots |
+| `docs/reference/` | Design renders |
 
 ## Design
 
-The spec is in [docs/DESIGN.md](docs/DESIGN.md). The images:
+The spec is in [docs/DESIGN.md](docs/DESIGN.md). The design renders:
 
 | Image | What it is |
 | --- | --- |
 | [design-dark.png](docs/reference/design-dark.png) | The target design, dark |
 | [design-light.png](docs/reference/design-light.png) | The target design, light |
-| [01-codexbar-too-busy.png](docs/reference/01-codexbar-too-busy.png) | CodexBar: what to avoid (too much information) |
-| [02-claude-usage-page.png](docs/reference/02-claude-usage-page.png) | Claude's usage page: clean, and the source of the Claude limits |
-| [03-antigravity-usage-page.png](docs/reference/03-antigravity-usage-page.png) | Antigravity's usage page: source of the Antigravity limits |
-| [04-omarchy-menu.png](docs/reference/04-omarchy-menu.png) | Omarchy's agents menu: the simplicity to aim for |
-
-`01-codexbar-too-busy.png` shows a personal email address. Remove or crop it
-before making this repository public.
 
 ## Where the numbers come from
 

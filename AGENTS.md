@@ -9,9 +9,6 @@ Read these first:
 - `docs/DESIGN.md`: the design spec with exact sizes and colors.
 - `docs/reference/design-dark.png` and `design-light.png`: the target design.
   Look at them before changing any view.
-- `docs/reference/01-…` to `04-…`: the screenshots the design came from
-  (what to avoid, and where the limits come from). `docs/DESIGN.md` says what
-  each one is for.
 
 Rules for this project:
 
