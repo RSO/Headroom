@@ -23,6 +23,25 @@ You can also open `Package.swift` in Xcode and press Run.
 
 "Launch at login" only works from the packaged `Headroom.app`.
 
+## Install
+
+To keep a copy running that follows the main branch:
+
+```sh
+bash Scripts/autoupdate.sh install     # from the main checkout
+```
+
+This builds the committed main, puts it in `/Applications/Headroom.app`, and
+adds two launchd agents. One starts the app at login and restarts it after a
+crash. The other installs a new build when main moves, here or on the remote
+(checked every 15 minutes). Commits on other branches, uncommitted changes and
+development instances do not affect it.
+
+If main does not build, the installed app stays as it is and you get a
+notification. `bash Scripts/autoupdate.sh status` shows which commit is
+installed, and `uninstall` removes the agents. Leave "Launch at login" off in
+this copy: launchd already starts it.
+
 Builds from several checkouts (git worktrees) can run side by side. A build
 run from a checkout keeps its own settings and shows its branch in the popover
 footer, and `swift run` only replaces the previous instance from the same
@@ -47,6 +66,7 @@ line, normal settings.
 | `Sources/Headroom/SettingsView.swift` | Used/left switch, launch at login |
 | `Resources/Info.plist` | Bundle metadata (`LSUIElement`, placeholder bundle id) |
 | `Scripts/package_app.sh` | Builds `dist/Headroom.app` |
+| `Scripts/autoupdate.sh` | Installs the app and keeps it on the newest main |
 | `docs/DESIGN.md` | The design spec with exact sizes |
 | `docs/reference/` | Design renders and the reference screenshots |
 

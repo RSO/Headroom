@@ -50,6 +50,10 @@ agent may be using its instance while you work.
   `bash Scripts/stop_dev.sh`, which stops only this checkout's instances.
 - `Scripts/package_app.sh` in a linked worktree builds an app with its own
   bundle id, so it can also run next to the others.
+- The owner's own copy is `/Applications/Headroom.app`. launchd keeps it
+  running and `Scripts/autoupdate.sh` rebuilds it when main moves. Do not
+  quit, replace or reinstall it. It has no branch line, and its accessibility
+  label is `Headroom, usage limits`.
 - All instances share one screen. Only one popover can be open at a time, so
   do not take full-screen screenshots or assume the open popover is yours.
 
