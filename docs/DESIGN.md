@@ -68,7 +68,12 @@ Below a hairline, when the limit has resets to spend:
 `1 reset left · expires in 1d 6h` and a small `Use` button. `Use` turns the line
 into `Clear this limit now?` with a prominent `Confirm` button, because a spent
 reset does not come back. `Use` is disabled on a limit that is not used. After
-the reset the detail closes.
+the reset the detail closes. If the reset fails, the footer status line says
+why and the detail stays open.
+
+Several resets of one kind are counted together; the expiry is that of the one
+`Use` spends next. For Claude, a weekly reset shows on Weekly, a Fable reset on
+Fable · Weekly and a 5-hour reset on 5-hour.
 
 Timing: the detail opens after the pointer rests 0.35 s on a row, and switches
 or closes 0.25 s after the pointer leaves, so the pointer can cross from the

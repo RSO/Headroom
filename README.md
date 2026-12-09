@@ -106,7 +106,18 @@ and reading stored credentials do not work inside it.
 
 For the hover detail, a provider also sets each limit's `window` (its length,
 for the pace lines) and `reset` (resets left to spend), and implements
-`useReset(limitID:)`.
+`useReset(on:)`.
+
+- **Claude resets:** the usage response lists the limit resets the account
+  holds. A weekly reset shows on Weekly, a Fable reset on Fable · Weekly, a
+  5-hour reset on 5-hour. "Use" and then "Confirm" sends the same claim request
+  as `/limit-reset` in the Claude Code CLI. This spends a real reset and cannot
+  be undone.
+- **Antigravity:** has no resets.
+
+To try the popover without touching the real account, run
+`HEADROOM_SAMPLE_DATA=1 swift run`. It shows placeholder numbers, the footer
+says "Sample data", and "Use" only changes those numbers.
 
 ## To do
 
