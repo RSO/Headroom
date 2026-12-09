@@ -3,6 +3,8 @@ import SwiftUI
 
 /// The window shown under the menu bar icon. Target: docs/reference/design-dark.png.
 struct PopoverView: View {
+    private static let providersDocURL = URL(string: "https://github.com/RSO/Headroom#providers")!
+
     let store: UsageStore
     @AppStorage(SettingsKey.showRemaining) private var showRemaining = false
     @Environment(\.openSettings) private var openSettings
@@ -51,8 +53,18 @@ struct PopoverView: View {
                     Text("Loading…")
                         .foregroundStyle(.secondary)
                 } else {
-                    Text("No `claude` or `agy` CLI found.")
-                        .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("No supported CLIs found.")
+                            .foregroundStyle(.secondary)
+                        Link(destination: Self.providersDocURL) {
+                            HStack(spacing: 3) {
+                                Text("Setup guide")
+                                Image(systemName: "arrow.up.right")
+                                    .font(.system(size: 9, weight: .semibold))
+                            }
+                        }
+                        .font(.system(size: 12))
+                    }
                 }
             } else if visible.isEmpty {
                 Text("No usage yet")
