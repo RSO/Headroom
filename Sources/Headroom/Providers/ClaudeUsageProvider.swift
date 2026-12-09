@@ -4,6 +4,8 @@ import OSLog
 
 // Claude OAuth usage endpoint and scoped weekly limit parsing adapted from CodexBar
 // (https://github.com/steipete/CodexBar), MIT License, Copyright (c) 2026 Peter Steinberger.
+// Limit resets (the `cedar_ember` block and the claim request) follow what T3 Code
+// and the Claude Code CLI's `/limit-reset` send.
 
 /// Fetches live Claude usage limits via Anthropic's OAuth usage endpoint using
 /// credentials managed by the local Claude Code CLI (`claude`).
@@ -17,6 +19,10 @@ struct ClaudeUsageProvider: UsageProvider {
         case httpError(Int)
         case emptyUsage
         case invalidResponse
+        case noReset
+        case nothingToReset
+        case resetCoolingDown
+        case resetUnconfirmed
 
         var errorDescription: String? {
             switch self {
@@ -36,6 +42,14 @@ struct ClaudeUsageProvider: UsageProvider {
                 return "Claude returned no usage limits"
             case .invalidResponse:
                 return "Couldn’t read Claude usage"
+            case .noReset:
+                return "Claude has no reset for this limit"
+            case .nothingToReset:
+                return "Claude had nothing to reset"
+            case .resetCoolingDown:
+                return "Claude resets are cooling down — try again later"
+            case .resetUnconfirmed:
+                return "Claude couldn’t confirm the reset — check again in a moment"
             }
         }
     }
@@ -44,6 +58,8 @@ struct ClaudeUsageProvider: UsageProvider {
     private static let baseURL = "https://api.anthropic.com"
     private static let usagePath = "/api/oauth/usage"
     private static let betaHeader = "oauth-2025-04-20"
+    /// The server's name for the limit reset program.
+    private static let resetProgram = "cedar_ember"
     private static let fallbackCLIVersion = "2.1.0"
     private static let defaultRateLimitCooldown: TimeInterval = 300
     private static let authTouchCooldown: TimeInterval = 60
@@ -84,6 +100,148 @@ struct ClaudeUsageProvider: UsageProvider {
             }
             throw ProviderError.sessionExpired
         }
+    }
+
+    // MARK: - Using a reset
+
+    /// Spends the limit's reset. This cannot be undone: nothing but the
+    /// "Confirm" button in the hover detail may lead here, and tests must not.
+    func useReset(on limit: Limit) async throws {
+        guard let grantID = limit.reset?.id else { throw ProviderError.noReset }
+
+        var credentials = try await Self.loadCredentials()
+        if credentials.isExpired {
+            guard let refreshed = try await Self.delegateRefreshIfNeeded(previousToken: credentials.accessToken) else {
+                throw ProviderError.sessionExpired
+            }
+            credentials = refreshed
+        }
+        guard let organization = credentials.organizationID ?? Self.loadOrganizationID() else {
+            throw ProviderError.notSignedIn
+        }
+
+        // The request id is the claim's idempotency key. It is kept until the
+        // claim has a definite answer, so that trying again after a lost
+        // response cannot spend a second reset.
+        let requestID = await Self.state.claimRequestID(for: grantID)
+        let version = await Self.detectCLIVersion()
+        let request = try Self.resetRequest(
+            organization: organization,
+            grantID: grantID,
+            requestID: requestID,
+            accessToken: credentials.accessToken,
+            userAgent: "claude-cli/\(version) (external, cli)"
+        )
+
+        let (data, response) = try await Self.session.data(for: request)
+        guard let http = response as? HTTPURLResponse else {
+            throw ProviderError.invalidResponse
+        }
+        switch http.statusCode {
+        case 200:
+            break
+        case 401, 403:
+            await Self.state.settleClaim(for: grantID)
+            throw ProviderError.sessionExpired
+        case 429:
+            await Self.state.settleClaim(for: grantID)
+            throw ProviderError.rateLimited(retryAfter: Self.parseRetryAfter(from: http))
+        default:
+            Self.log.error("Claude reset claim failed with HTTP \(http.statusCode)")
+            throw ProviderError.httpError(http.statusCode)
+        }
+
+        let result = try Self.parseClaimResult(from: data)
+        Self.log.info("Claude reset claim for \(grantID, privacy: .public): \(result.rawValue, privacy: .public)")
+        if result != .unavailable {
+            await Self.state.settleClaim(for: grantID)
+        }
+        switch result {
+        case .reset, .alreadyUsed: return
+        case .notLimited: throw ProviderError.nothingToReset
+        case .ineligible: throw ProviderError.noReset
+        case .cooldown: throw ProviderError.resetCoolingDown
+        case .unavailable: throw ProviderError.resetUnconfirmed
+        }
+    }
+
+    /// The server's answer to a claim.
+    enum ClaimResult: String, Decodable, Sendable {
+        case reset
+        case alreadyUsed = "already_used"
+        case notLimited = "not_limited"
+        case cooldown
+        case ineligible
+        case unavailable
+    }
+
+    static func parseClaimResult(from data: Data) throws -> ClaimResult {
+        struct ClaimResponse: Decodable { let result: ClaimResult }
+        guard let response = try? JSONDecoder().decode(ClaimResponse.self, from: data) else {
+            throw ProviderError.invalidResponse
+        }
+        return response.result
+    }
+
+    /// Builds the claim request. Sending it spends a reset.
+    static func resetRequest(
+        organization: String,
+        grantID: String,
+        requestID: String,
+        accessToken: String,
+        userAgent: String
+    ) throws -> URLRequest {
+        guard grantID.wholeMatch(of: #/[a-z0-9_-]{1,40}/#) != nil,
+              requestID.wholeMatch(of: #/[A-Za-z0-9_-]{1,64}/#) != nil
+        else {
+            throw ProviderError.noReset
+        }
+        guard let encoded = organization.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(.init(charactersIn: "-_"))),
+              !encoded.isEmpty,
+              let url = URL(string: "\(baseURL)/api/organizations/\(encoded)/reset_rate_limits")
+        else {
+            throw ProviderError.notSignedIn
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 25
+        request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(betaHeader, forHTTPHeaderField: "anthropic-beta")
+        request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
+        request.httpBody = try JSONSerialization.data(withJSONObject: [
+            "program": resetProgram,
+            "grant_id": grantID,
+            "request_id": requestID,
+        ], options: [.sortedKeys])
+        return request
+    }
+
+    /// The Claude Code CLI keeps the account next to its settings.
+    static func accountConfigURL(
+        environment: [String: String] = ProcessInfo.processInfo.environment
+    ) -> URL {
+        let configDir = environment["CLAUDE_CONFIG_DIR"]?.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let configDir, !configDir.isEmpty {
+            return URL(fileURLWithPath: configDir).appendingPathComponent(".claude.json")
+        }
+        let home = environment["HOME"] ?? FileManager.default.homeDirectoryForCurrentUser.path
+        return URL(fileURLWithPath: home).appendingPathComponent(".claude.json")
+    }
+
+    static func parseOrganizationID(fromAccountConfig data: Data) -> String? {
+        struct Config: Decodable {
+            struct Account: Decodable { let organizationUuid: String? }
+            let oauthAccount: Account?
+        }
+        let id = (try? JSONDecoder().decode(Config.self, from: data))?.oauthAccount?.organizationUuid?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return id?.isEmpty == false ? id : nil
+    }
+
+    private static func loadOrganizationID() -> String? {
+        guard let data = try? Data(contentsOf: accountConfigURL()) else { return nil }
+        return parseOrganizationID(fromAccountConfig: data)
     }
 
     // MARK: - HTTP fetch
@@ -203,6 +361,8 @@ struct ClaudeUsageProvider: UsageProvider {
     struct Credentials: Sendable, Equatable {
         let accessToken: String
         let expiresAt: Date?
+        /// Needed to use a reset. Older credentials do not have it.
+        var organizationID: String? = nil
 
         var isExpired: Bool {
             guard let expiresAt else { return false }
@@ -312,6 +472,7 @@ struct ClaudeUsageProvider: UsageProvider {
             struct OAuth: Decodable {
                 let accessToken: String?
                 let expiresAt: Double?
+                let organizationUuid: String?
             }
             let claudeAiOauth: OAuth?
         }
@@ -331,7 +492,12 @@ struct ClaudeUsageProvider: UsageProvider {
         }
 
         let expiresAt = oauth.expiresAt.map { Date(timeIntervalSince1970: $0 / 1000.0) }
-        return Credentials(accessToken: token, expiresAt: expiresAt)
+        let organization = oauth.organizationUuid?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return Credentials(
+            accessToken: token,
+            expiresAt: expiresAt,
+            organizationID: organization?.isEmpty == false ? organization : nil
+        )
     }
 
     /// Never consumes Claude CLI's refresh token directly (which rotates and breaks `claude`).
@@ -363,7 +529,7 @@ struct ClaudeUsageProvider: UsageProvider {
 
     // MARK: - Response parsing
 
-    static func parseLimits(from data: Data) throws -> [Limit] {
+    static func parseLimits(from data: Data, now: Date = Date()) throws -> [Limit] {
         struct UsageWindow: Decodable {
             let utilization: Double?
             let utilizationPrecise: Double?
@@ -426,6 +592,7 @@ struct ClaudeUsageProvider: UsageProvider {
             let sevenDaySonnet: UsageWindow?
             let sevenDayOpus: UsageWindow?
             let limits: [ScopedLimitEntry]?
+            let resetProgram: Lossy<ResetProgram>?
 
             enum CodingKeys: String, CodingKey {
                 case fiveHour = "five_hour"
@@ -434,6 +601,7 @@ struct ClaudeUsageProvider: UsageProvider {
                 case sevenDaySonnet = "seven_day_sonnet"
                 case sevenDayOpus = "seven_day_opus"
                 case limits
+                case resetProgram = "cedar_ember"
             }
         }
 
@@ -532,7 +700,121 @@ struct ClaudeUsageProvider: UsageProvider {
         guard !result.isEmpty else {
             throw ProviderError.emptyUsage
         }
-        return result
+
+        // 5. Resets that can be spent on these limits.
+        let resets = parseResets(response.resetProgram?.value, now: now)
+        return result.map { limit in
+            var limit = limit
+            switch limit.id {
+            case "claude.5h": limit.reset = resets[.session] ?? resets[.full]
+            case "claude.weekly": limit.reset = resets[.weekly] ?? resets[.full]
+            case "claude.weekly.fable": limit.reset = resets[.fable]
+            default: break
+            }
+            return limit
+        }
+    }
+
+    // MARK: - Reset parsing
+
+    /// What a reset refills. The names are T3 Code's.
+    enum ResetKind: Sendable {
+        /// The 5-hour limit.
+        case session
+        /// The weekly limit.
+        case weekly
+        /// The Fable allowance, and what Fable used of the weekly limit.
+        case fable
+        /// The 5-hour and the weekly limit.
+        case full
+    }
+
+    struct ResetGrant: Decodable {
+        let id: String
+        let resetsLeft: Int
+        let endsAt: String?
+        let paused: Bool?
+        let usableNow: Bool?
+        let clears: [String]?
+        let type: String?
+        let givesBackWeekly: Bool?
+
+        enum CodingKeys: String, CodingKey {
+            case id
+            case resetsLeft = "resets_left"
+            case endsAt = "ends_at"
+            case paused
+            case usableNow = "usable_now"
+            case clears
+            case type
+            case givesBackWeekly = "gives_back_weekly"
+        }
+
+        var kind: ResetKind {
+            if givesBackWeekly == true { return .fable }
+            switch type {
+            case "session": return .session
+            case "weekly": return .weekly
+            case "full": return .full
+            default: break
+            }
+            let clears = clears ?? []
+            let session = clears.contains("five_hour")
+            let other = clears.contains { $0 != "five_hour" }
+            if session, !other { return .session }
+            if other, !session { return .weekly }
+            return .full
+        }
+    }
+
+    struct ResetProgram: Decodable {
+        let eligible: Bool
+        let grants: [Lossy<ResetGrant>]?
+        let nextGrantID: String?
+
+        enum CodingKeys: String, CodingKey {
+            case eligible
+            case grants
+            case nextGrantID = "next_grant_id"
+        }
+    }
+
+    /// Decodes to `nil` instead of failing, so that a change in the reset
+    /// block cannot take the usage numbers down with it.
+    struct Lossy<Value: Decodable>: Decodable {
+        let value: Value?
+
+        init(from decoder: Decoder) throws {
+            value = try? Value(from: decoder)
+        }
+    }
+
+    /// The resets on offer per kind: the first grant of a kind is the one
+    /// "Use" spends, and the count adds up all grants of that kind.
+    static func parseResets(_ program: ResetProgram?, now: Date) -> [ResetKind: LimitReset] {
+        guard let program, program.eligible else { return [:] }
+        let live = (program.grants ?? []).compactMap(\.value).filter { grant in
+            guard grant.paused != true, grant.usableNow == true else { return false }
+            guard let endsAt = grant.endsAt else { return true }
+            guard let end = ISO8601Timestamp.parse(endsAt) else { return false }
+            return end > now
+        }
+        // Nothing is on offer unless the server names a next grant among them.
+        guard let next = program.nextGrantID, live.contains(where: { $0.id == next }) else { return [:] }
+
+        var resets: [ResetKind: LimitReset] = [:]
+        for grant in live where grant.resetsLeft > 0 {
+            if resets[grant.kind] != nil {
+                resets[grant.kind]?.remaining += grant.resetsLeft
+            } else {
+                resets[grant.kind] = LimitReset(
+                    id: grant.id,
+                    remaining: grant.resetsLeft,
+                    expiresAt: ISO8601Timestamp.parse(grant.endsAt)
+                )
+            }
+        }
+        return resets
     }
 
     private static let fiveHours: TimeInterval = 5 * 3_600
@@ -561,6 +843,19 @@ private actor ProviderState {
     private var cliVersion: String?
     private var blockedUntil: Date?
     private var lastAuthTouchAt: Date?
+    private var claimRequestIDs: [String: String] = [:]
+
+    /// The request id of the claim on this grant that has no definite answer yet, or a new one.
+    func claimRequestID(for grantID: String) -> String {
+        if let pending = claimRequestIDs[grantID] { return pending }
+        let id = UUID().uuidString.lowercased()
+        claimRequestIDs[grantID] = id
+        return id
+    }
+
+    func settleClaim(for grantID: String) {
+        claimRequestIDs[grantID] = nil
+    }
 
     func cachedCLIVersion() -> String? { cliVersion }
     func setCLIVersion(_ version: String) { cliVersion = version }

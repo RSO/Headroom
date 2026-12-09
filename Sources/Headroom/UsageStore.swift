@@ -124,7 +124,7 @@ final class UsageStore {
             subscriptions.contains { $0.limits.contains { $0.id == limit.id } }
         }) else { return false }
         do {
-            try await providers[index].useReset(limitID: limit.id)
+            try await providers[index].useReset(on: limit)
         } catch {
             Self.log.warning("Using a reset on \(limit.id, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
             lastError = error.localizedDescription

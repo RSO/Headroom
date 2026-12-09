@@ -5,13 +5,13 @@ protocol UsageProvider: Sendable {
     /// Subscriptions in display order.
     func fetch() async throws -> [Subscription]
 
-    /// Spends one reset on the limit. Only called for limits that `fetch`
-    /// returned with a `reset`. The store fetches again afterwards.
-    func useReset(limitID: Limit.ID) async throws
+    /// Spends the limit's `reset`. Only called for limits that `fetch`
+    /// returned with one. The store fetches again afterwards.
+    func useReset(on limit: Limit) async throws
 }
 
 extension UsageProvider {
-    func useReset(limitID: Limit.ID) async throws {
+    func useReset(on limit: Limit) async throws {
         throw UsageError.resetsUnsupported
     }
 }
@@ -42,9 +42,9 @@ actor SampleUsageProvider: UsageProvider {
         let subscriptions = [
             Subscription(id: "claude", name: "Claude", logo: .claude, limits: [
                 Limit(id: "claude.weekly", name: "Weekly", used: 0.09, resetsAt: after(days: 2, hours: 16, minutes: 30), window: week,
-                      reset: LimitReset(remaining: 1, expiresAt: after(days: 1, hours: 6, minutes: 30))),
+                      reset: LimitReset(id: "sample.weekly", remaining: 1, expiresAt: after(days: 1, hours: 6, minutes: 30))),
                 Limit(id: "claude.fable.weekly", name: "Fable · Weekly", used: 0.15, resetsAt: after(days: 2, hours: 16, minutes: 30), window: week,
-                      reset: LimitReset(remaining: 3, expiresAt: after(days: 89, hours: 15, minutes: 30))),
+                      reset: LimitReset(id: "sample.fable", remaining: 3, expiresAt: after(days: 89, hours: 15, minutes: 30))),
             ]),
             Subscription(id: "antigravity", name: "Antigravity", logo: .antigravity, limits: [
                 Limit(id: "antigravity.gemini.5h", name: "Gemini · 5-hour", used: 0.15, resetsAt: after(hours: 2, minutes: 30), window: fiveHours),
@@ -60,8 +60,8 @@ actor SampleUsageProvider: UsageProvider {
         }
     }
 
-    func useReset(limitID: Limit.ID) async throws {
-        spent[limitID, default: 0] += 1
+    func useReset(on limit: Limit) async throws {
+        spent[limit.id, default: 0] += 1
     }
 
     /// A limit that had a reset spent on it is back to unused, with fewer resets left.
@@ -72,7 +72,7 @@ actor SampleUsageProvider: UsageProvider {
         limit.resetsAt = nil
         if let reset = limit.reset {
             let remaining = reset.remaining - count
-            limit.reset = remaining > 0 ? LimitReset(remaining: remaining, expiresAt: reset.expiresAt) : nil
+            limit.reset = remaining > 0 ? LimitReset(id: reset.id, remaining: remaining, expiresAt: reset.expiresAt) : nil
         }
         return limit
     }

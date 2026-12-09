@@ -17,6 +17,8 @@ struct Limit: Identifiable, Equatable, Sendable {
 
 /// Resets that can be spent on one limit.
 struct LimitReset: Equatable, Sendable {
+    /// The provider's name for the reset that "Use" spends next.
+    let id: String
     /// How many are left.
     var remaining: Int
     /// When the next one expires, if they expire.
