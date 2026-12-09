@@ -72,8 +72,6 @@ Popover, 300 wide, height from content:
 
 ## Menu bar icon
 
-Two stacked capsule bars, each 18 × 4 with a 3 gap, as a template image.
-The top bar is the first subscription (Claude), the bottom bar the second
-(Antigravity). Each shows that subscription's tightest limit, in the same
-direction as the popover (used or left). The track is 35% opacity, the fill
-100%.
+A minimal happy robot head resembling Omarchy's Agents icon (domed head, side
+ears, top antenna, happy `^ ^` chevron eyes), drawn in an 18 × 18 template
+image so macOS tints it automatically for every menu bar state.

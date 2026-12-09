@@ -32,7 +32,7 @@ You can also open `Package.swift` in Xcode and press Run.
 | `Sources/Headroom/HeadroomApp.swift` | App entry point, `MenuBarExtra`, Settings scene |
 | `Sources/Headroom/PopoverView.swift` | The popover: sections, footer, menu rows |
 | `Sources/Headroom/LimitRow.swift` | One limit row and the capsule bar |
-| `Sources/Headroom/MenuBarIcon.swift` | The two-bar menu bar glyph |
+| `Sources/Headroom/MenuBarIcon.swift` | The robot menu bar glyph |
 | `Sources/Headroom/Models.swift` | `Subscription` and `Limit` |
 | `Sources/Headroom/UsageStore.swift` | Observable store, refreshes every 5 minutes |
 | `Sources/Headroom/UsageProvider.swift` | Data source protocol and the placeholder provider |
