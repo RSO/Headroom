@@ -1,8 +1,13 @@
 import AppKit
 
 /// The menu bar glyph: a minimal happy robot head inspired by Omarchy's Agents icon.
-/// Drawn as a template image so macOS colors it for every menu bar state.
+/// The released app draws it as a template image, so macOS colors it for every
+/// menu bar state. A development build draws it in `developmentTint`, so it is
+/// easy to tell from the real app next to it in the menu bar.
 enum MenuBarIcon {
+    /// System orange reads on both the light and the dark menu bar.
+    static let developmentTint = NSColor.systemOrange
+
     private static let canvasSize = NSSize(width: 18, height: 18)
     private static let inset: CGFloat = 0.5
     // Design grid matching Omarchy's robot silhouette (u: 1...23, v: 2...22).
@@ -10,19 +15,21 @@ enum MenuBarIcon {
     private static let designHeight: CGFloat = 20
 
     @MainActor
-    static let image: NSImage = makeImage()
+    static let image: NSImage = makeImage(tint: DevInstance.current == nil ? nil : developmentTint)
 
-    private static func makeImage() -> NSImage {
+    /// A template image when `tint` is `nil`, otherwise the glyph in that color.
+    static func makeImage(tint: NSColor?) -> NSImage {
         let image = NSImage(size: canvasSize, flipped: false) { rect in
             guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
-            draw(in: ctx, rect: rect.insetBy(dx: inset, dy: inset))
+            // Resolved here, so a dynamic color follows the menu bar's appearance.
+            draw(in: ctx, rect: rect.insetBy(dx: inset, dy: inset), color: (tint ?? .black).cgColor)
             return true
         }
-        image.isTemplate = true
+        image.isTemplate = tint == nil
         return image
     }
 
-    private static func draw(in ctx: CGContext, rect: CGRect) {
+    private static func draw(in ctx: CGContext, rect: CGRect, color: CGColor) {
         let scale = min(rect.width / designWidth, rect.height / designHeight)
         let offsetX = rect.minX + (rect.width - designWidth * scale) / 2
         let offsetY = rect.minY + (rect.height - designHeight * scale) / 2
@@ -99,7 +106,7 @@ enum MenuBarIcon {
             cornerHeight: 1.9
         )
 
-        ctx.setFillColor(NSColor.black.cgColor)
+        ctx.setFillColor(color)
         ctx.addPath(silhouette)
         ctx.fillPath(using: .winding)
 
