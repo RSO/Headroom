@@ -25,22 +25,32 @@ You can also open `Package.swift` in Xcode and press Run.
 
 ## Install
 
-To keep a copy running that follows the main branch:
+Build committed local `main`, install it to `/Applications/Headroom.app`, and
+launch it:
 
 ```sh
-bash Scripts/autoupdate.sh install     # from the main checkout
+bash Scripts/install.sh
 ```
 
-This builds the committed main, puts it in `/Applications/Headroom.app`, and
-adds two launchd agents. One starts the app at login and restarts it after a
-crash. The other installs a new build when main moves, here or on the remote
-(checked every 15 minutes). Commits on other branches, uncommitted changes and
-development instances do not affect it.
+Or build and copy it manually:
 
-If main does not build, the installed app stays as it is and you get a
-notification. `bash Scripts/autoupdate.sh status` shows which commit is
-installed, and `uninstall` removes the agents. Leave "Launch at login" off in
-this copy: launchd already starts it.
+```sh
+bash Scripts/package_app.sh
+cp -R dist/Headroom.app /Applications/
+open /Applications/Headroom.app
+```
+
+Turn on "Launch at login" in Settings to start it automatically when you log in.
+
+`Scripts/install.sh` builds committed local `main` in a separate cache
+directory (reusing `.build` for fast incremental rebuilds), replaces
+`/Applications/Headroom.app`, and restarts only the installed copy. Uncommitted
+changes, feature branches and linked worktrees do not affect it, and it never
+fetches from a remote. Run it again after pulling or merging new commits into
+`main` (or pass `--force` to rebuild the same commit, or a ref to install
+another revision).
+
+### Running development builds alongside the installed app
 
 Builds from several checkouts (git worktrees) can run side by side. A build
 run from a checkout keeps its own settings, has an orange menu bar icon and
@@ -111,7 +121,7 @@ missing or need refresh.
 | `Sources/Headroom/SettingsView.swift` | Used/left switch, notifications, launch at login |
 | `Resources/Info.plist` | Bundle metadata (`LSUIElement`, bundle id) |
 | `Scripts/package_app.sh` | Builds `dist/Headroom.app` |
-| `Scripts/autoupdate.sh` | Installs the app and keeps it on the newest main |
+| `Scripts/install.sh` | Builds local `main`, installs `/Applications/Headroom.app`, and relaunches it |
 | `docs/DESIGN.md` | The design spec with exact sizes |
 | `docs/reference/` | Design renders |
 

@@ -54,10 +54,11 @@ agent may be using its instance while you work.
   `bash Scripts/stop_dev.sh`, which stops only this checkout's instances.
 - `Scripts/package_app.sh` in a linked worktree builds an app with its own
   bundle id, so it can also run next to the others.
-- The owner's own copy is `/Applications/Headroom.app`. launchd keeps it
-  running and `Scripts/autoupdate.sh` rebuilds it when main moves. Do not
-  quit, replace or reinstall it. Its icon is the normal template one, it has
-  no branch line, and its accessibility label is `Headroom, usage limits`.
+- The owner's own copy is `/Applications/Headroom.app`. Its icon is the normal
+  template one, it has no branch line, and its accessibility label is
+  `Headroom, usage limits`. Do not quit, replace or reinstall it while working
+  on a branch; only update it via `bash Scripts/install.sh` when local `main`
+  is updated.
 - All instances share one screen. Only one popover can be open at a time, so
   do not take full-screen screenshots or assume the open popover is yours.
 
@@ -73,3 +74,7 @@ Git and commits:
 - Write concise commit messages in the imperative mood explaining what changed
   and why (e.g. "Fix bar color threshold at 90%").
 - Commit your changes before finishing a task unless asked not to.
+- Whenever you commit, merge, or pull new changes into local `main`, run
+  `bash Scripts/install.sh` so `/Applications/Headroom.app` immediately runs
+  the latest `main` (it builds committed `main` in a separate cache directory,
+  leaves dev instances running, and is safe to run from any worktree).
