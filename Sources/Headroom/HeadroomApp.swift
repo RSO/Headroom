@@ -7,7 +7,8 @@ struct HeadroomApp: App {
     @State private var store = UsageStore(
         providers: SampleUsageProvider.isRequested
             ? [SampleUsageProvider()]
-            : [ClaudeUsageProvider(), AntigravityUsageProvider()]
+            : [ClaudeUsageProvider(), AntigravityUsageProvider()],
+        notifier: SampleUsageProvider.isRequested ? nil : LimitNotifier()
     )
 
     var body: some Scene {
@@ -34,9 +35,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Menu bar only: no Dock icon, also when run with `swift run` (no Info.plist).
         NSApp.setActivationPolicy(.accessory)
         DevInstance.current?.replaceOlderInstances()
+        if !SampleUsageProvider.isRequested {
+            LimitNotifier.setUp()
+        }
     }
 }
 
 enum SettingsKey {
     static let showRemaining = "showRemaining"
+    static let notifyNearLimit = "notifyNearLimit"
+    static let notifiedLimitResets = "notifiedLimitResets"
 }

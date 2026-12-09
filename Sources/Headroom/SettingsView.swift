@@ -3,6 +3,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @AppStorage(SettingsKey.showRemaining) private var showRemaining = false
+    @AppStorage(SettingsKey.notifyNearLimit) private var notifyNearLimit = true
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @Environment(\.dismiss) private var dismiss
 
@@ -13,6 +14,17 @@ struct SettingsView: View {
                 Text("Left").tag(true)
             }
             .pickerStyle(.segmented)
+
+            // Only works from the packaged Headroom.app, not from `swift run`.
+            Toggle(isOn: $notifyNearLimit) {
+                Text("Notify near limit")
+                Text("At 90% used, if the reset isn’t soon.")
+            }
+            .onChange(of: notifyNearLimit) { _, enabled in
+                if enabled {
+                    LimitNotifier.requestAuthorizationIfNeeded()
+                }
+            }
 
             // Only works from the packaged Headroom.app, not from `swift run`.
             Toggle("Launch at login", isOn: $launchAtLogin)

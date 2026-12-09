@@ -14,6 +14,7 @@ final class UsageStore {
     @ObservationIgnored private let providers: [any UsageProvider]
     @ObservationIgnored private var cachedByProvider: [[Subscription]]
     @ObservationIgnored private let interval: Duration
+    @ObservationIgnored private let notifier: LimitNotifier?
     @ObservationIgnored private var loop: Task<Void, Never>?
 
     private static let log = Logger(subsystem: "com.headroom.app", category: "store")
@@ -21,11 +22,13 @@ final class UsageStore {
     init(
         providers: [any UsageProvider] = [ClaudeUsageProvider(), AntigravityUsageProvider()],
         interval: Duration = .seconds(300),
-        startLoop: Bool = true
+        startLoop: Bool = true,
+        notifier: LimitNotifier? = nil
     ) {
         self.providers = providers
         self.cachedByProvider = Array(repeating: [], count: providers.count)
         self.interval = interval
+        self.notifier = notifier
 
         if startLoop {
             loop = Task { [weak self] in
@@ -41,9 +44,10 @@ final class UsageStore {
     convenience init(
         provider: any UsageProvider,
         interval: Duration = .seconds(300),
-        startLoop: Bool = true
+        startLoop: Bool = true,
+        notifier: LimitNotifier? = nil
     ) {
-        self.init(providers: [provider], interval: interval, startLoop: startLoop)
+        self.init(providers: [provider], interval: interval, startLoop: startLoop, notifier: notifier)
     }
 
     deinit {
@@ -89,12 +93,14 @@ final class UsageStore {
         }
 
         var anySucceeded = false
+        var freshSubscriptions: [Subscription] = []
         var errors: [String] = []
 
         for (index, result) in results {
             switch result {
             case let .success(subs):
                 cachedByProvider[index] = subs
+                freshSubscriptions.append(contentsOf: subs)
                 anySucceeded = true
                 let summary = subs.map { sub in
                     let parts = sub.limits.map { "\($0.name)=\(Int(($0.used * 100).rounded()))%" }
@@ -112,6 +118,7 @@ final class UsageStore {
         subscriptions = cachedByProvider.flatMap { $0 }
         if anySucceeded {
             lastUpdated = Date()
+            notifier?.check(subscriptions: freshSubscriptions)
         }
         lastError = errors.isEmpty ? nil : errors.joined(separator: " · ")
     }
