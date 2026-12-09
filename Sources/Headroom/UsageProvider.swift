@@ -4,26 +4,76 @@ import Foundation
 protocol UsageProvider: Sendable {
     /// Subscriptions in display order.
     func fetch() async throws -> [Subscription]
+
+    /// Spends one reset on the limit. Only called for limits that `fetch`
+    /// returned with a `reset`. The store fetches again afterwards.
+    func useReset(limitID: Limit.ID) async throws
+}
+
+extension UsageProvider {
+    func useReset(limitID: Limit.ID) async throws {
+        throw UsageError.resetsUnsupported
+    }
+}
+
+enum UsageError: LocalizedError {
+    case resetsUnsupported
+
+    var errorDescription: String? {
+        switch self {
+        case .resetsUnsupported: "This source can’t use resets."
+        }
+    }
 }
 
 /// Placeholder data matching docs/reference/design-dark.png. NOT live data.
-struct SampleUsageProvider: UsageProvider {
+/// Using a reset only changes these in-memory numbers.
+actor SampleUsageProvider: UsageProvider {
+    /// Resets spent per limit since launch.
+    private var spent: [Limit.ID: Int] = [:]
+
     func fetch() async throws -> [Subscription] {
         let now = Date()
         func after(days: Double = 0, hours: Double = 0, minutes: Double = 0) -> Date {
             now.addingTimeInterval(days * 86_400 + hours * 3_600 + minutes * 60)
         }
-        return [
+        let week: TimeInterval = 7 * 86_400
+        let fiveHours: TimeInterval = 5 * 3_600
+        let subscriptions = [
             Subscription(id: "claude", name: "Claude", logo: .claude, limits: [
-                Limit(id: "claude.weekly", name: "Weekly", used: 0.09, resetsAt: after(days: 2, hours: 16, minutes: 30)),
-                Limit(id: "claude.fable.weekly", name: "Fable · Weekly", used: 0.15, resetsAt: after(days: 2, hours: 16, minutes: 30)),
+                Limit(id: "claude.weekly", name: "Weekly", used: 0.09, resetsAt: after(days: 2, hours: 16, minutes: 30), window: week,
+                      reset: LimitReset(remaining: 1, expiresAt: after(days: 1, hours: 6, minutes: 30))),
+                Limit(id: "claude.fable.weekly", name: "Fable · Weekly", used: 0.15, resetsAt: after(days: 2, hours: 16, minutes: 30), window: week,
+                      reset: LimitReset(remaining: 3, expiresAt: after(days: 89, hours: 15, minutes: 30))),
             ]),
             Subscription(id: "antigravity", name: "Antigravity", logo: .antigravity, limits: [
-                Limit(id: "antigravity.gemini.5h", name: "Gemini · 5-hour", used: 0.15, resetsAt: after(hours: 2, minutes: 30)),
-                Limit(id: "antigravity.gemini.weekly", name: "Gemini · Weekly", used: 0.25, resetsAt: after(days: 5, hours: 23, minutes: 30)),
-                Limit(id: "antigravity.other.5h", name: "Claude & GPT · 5-hour", used: 0, resetsAt: nil),
-                Limit(id: "antigravity.other.weekly", name: "Claude & GPT · Weekly", used: 0, resetsAt: nil),
+                Limit(id: "antigravity.gemini.5h", name: "Gemini · 5-hour", used: 0.15, resetsAt: after(hours: 2, minutes: 30), window: fiveHours),
+                Limit(id: "antigravity.gemini.weekly", name: "Gemini · Weekly", used: 0.25, resetsAt: after(days: 5, hours: 23, minutes: 30), window: week),
+                Limit(id: "antigravity.other.5h", name: "Claude & GPT · 5-hour", used: 0, resetsAt: nil, window: fiveHours),
+                Limit(id: "antigravity.other.weekly", name: "Claude & GPT · Weekly", used: 0, resetsAt: nil, window: week),
             ]),
         ]
+        return subscriptions.map { subscription in
+            var subscription = subscription
+            subscription.limits = subscription.limits.map(applyingSpentResets)
+            return subscription
+        }
+    }
+
+    func useReset(limitID: Limit.ID) async throws {
+        spent[limitID, default: 0] += 1
+    }
+
+    /// A limit that had a reset spent on it is back to unused, with fewer resets left.
+    private func applyingSpentResets(to limit: Limit) -> Limit {
+        guard let count = spent[limit.id], count > 0 else { return limit }
+        var limit = limit
+        limit.used = 0
+        limit.resetsAt = nil
+        if let reset = limit.reset {
+            let remaining = reset.remaining - count
+            limit.reset = remaining > 0 ? LimitReset(remaining: remaining, expiresAt: reset.expiresAt) : nil
+        }
+        return limit
     }
 }

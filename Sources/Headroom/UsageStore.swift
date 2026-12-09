@@ -115,4 +115,27 @@ final class UsageStore {
         }
         lastError = errors.isEmpty ? nil : errors.joined(separator: " · ")
     }
+
+    /// Spends one reset on the limit through the provider that reported it,
+    /// then loads the new numbers. Returns whether the reset was used.
+    @discardableResult
+    func useReset(on limit: Limit) async -> Bool {
+        guard let index = cachedByProvider.firstIndex(where: { subscriptions in
+            subscriptions.contains { $0.limits.contains { $0.id == limit.id } }
+        }) else { return false }
+        do {
+            try await providers[index].useReset(limitID: limit.id)
+        } catch {
+            Self.log.warning("Using a reset on \(limit.id, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
+            lastError = error.localizedDescription
+            return false
+        }
+        Self.log.info("Used a reset on \(limit.id, privacy: .public)")
+        // A refresh already under way may have fetched before the reset: let it finish, then fetch again.
+        while isRefreshing {
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        await refresh(force: true)
+        return true
+    }
 }

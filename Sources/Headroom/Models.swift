@@ -8,6 +8,19 @@ struct Limit: Identifiable, Equatable, Sendable {
     var used: Double
     /// When the limit window resets. `nil` when the window has not started.
     var resetsAt: Date?
+    /// Length of the limit window in seconds, e.g. 7 days. `nil` when unknown;
+    /// the hover detail then leaves out the pace lines.
+    var window: TimeInterval? = nil
+    /// Resets the owner can spend to clear this limit early. `nil` when there are none.
+    var reset: LimitReset? = nil
+}
+
+/// Resets that can be spent on one limit.
+struct LimitReset: Equatable, Sendable {
+    /// How many are left.
+    var remaining: Int
+    /// When the next one expires, if they expire.
+    var expiresAt: Date? = nil
 }
 
 /// The marks `ProviderLogoView` can draw.
