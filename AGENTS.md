@@ -33,3 +33,16 @@ bash Scripts/package_app.sh && open dist/Headroom.app
 
 The initial code was written without compiling it. Expect to fix compiler
 errors on the first build.
+
+Git and commits:
+
+- Make atomic commits for your changes: each commit should cover one logical,
+  self-contained change. Separate unrelated edits, refactors, fixes, features,
+  and docs into distinct commits.
+- Stage only the files that belong to the commit so unrelated working-tree
+  changes are not swept in.
+- Verify the project builds (`swift build`) before committing code changes so
+  every commit stays buildable.
+- Write concise commit messages in the imperative mood explaining what changed
+  and why (e.g. "Fix bar color threshold at 90%").
+- Commit your changes before finishing a task unless asked not to.
