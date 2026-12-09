@@ -3,7 +3,7 @@ import Foundation
 /// Where usage numbers come from. Replace `SampleUsageProvider` with a real
 /// implementation (see README, "Next: real data").
 protocol UsageProvider: Sendable {
-    /// Subscriptions in display order: the first is the top bar of the menu bar icon.
+    /// Subscriptions in display order.
     func fetch() async throws -> [Subscription]
 }
 

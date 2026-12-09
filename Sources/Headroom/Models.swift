@@ -15,9 +15,4 @@ struct Subscription: Identifiable, Equatable, Sendable {
     let id: String
     var name: String
     var limits: [Limit]
-
-    /// The most-used limit, which the menu bar icon shows.
-    var tightest: Double {
-        limits.map(\.used).max() ?? 0
-    }
 }
