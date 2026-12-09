@@ -35,7 +35,7 @@ struct LimitRow: View {
         // there, and halfway to the next row, so there is no dead zone between rows.
         .padding(.horizontal, 14)
         .padding(.vertical, 6)
-        .background(isHighlighted ? AnyShapeStyle(.quaternary.opacity(0.5)) : AnyShapeStyle(.clear))
+        .background(RowHighlight.style(isHighlighted))
         .contentShape(Rectangle())
         .onHover { inside in
             guard hasDetail || !inside else { return }

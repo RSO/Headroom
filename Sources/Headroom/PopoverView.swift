@@ -103,15 +103,15 @@ struct PopoverView: View {
             DevInstanceLabel()
             MenuRowButton(isDisabled: store.isRefreshing) {
                 Task { await store.refresh(force: true) }
-            } content: { highlighted in
+            } content: {
                 Text(status)
                     .font(.system(size: 11))
-                    .foregroundStyle(highlighted ? Color.white : Color.secondary)
+                    .foregroundStyle(.secondary)
                     .lineLimit(1)
                 Spacer(minLength: 8)
                 Image(systemName: "arrow.clockwise")
                     .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(highlighted ? Color.white.opacity(0.85) : Color.secondary)
+                    .foregroundStyle(.secondary)
             }
             .help(status)
             .keyboardShortcut("r", modifiers: .command)
@@ -154,19 +154,27 @@ struct PopoverView: View {
     }
 }
 
-/// A row that looks and highlights like a standard macOS menu item.
+/// Shared neutral hover highlight for popover rows, matching macOS menu bar
+/// popovers (e.g. Battery) rather than a blue accent selection.
+enum RowHighlight {
+    static func style(_ active: Bool) -> AnyShapeStyle {
+        active ? AnyShapeStyle(.quaternary.opacity(0.5)) : AnyShapeStyle(.clear)
+    }
+}
+
+/// A menu bar popover action row with a neutral hover highlight.
 struct MenuRow: View {
     let title: String
     let shortcut: String
     let action: () -> Void
 
     var body: some View {
-        MenuRowButton(action: action) { highlighted in
+        MenuRowButton(action: action) {
             Text(title)
-                .foregroundStyle(highlighted ? Color.white : Color.primary)
+                .foregroundStyle(.primary)
             Spacer(minLength: 8)
             Text(shortcut)
-                .foregroundStyle(highlighted ? Color.white.opacity(0.85) : Color.secondary)
+                .foregroundStyle(.secondary)
         }
     }
 }
@@ -175,13 +183,13 @@ struct MenuRow: View {
 struct MenuRowButton<Content: View>: View {
     let isDisabled: Bool
     let action: () -> Void
-    @ViewBuilder let content: (_ highlighted: Bool) -> Content
+    @ViewBuilder let content: () -> Content
     @State private var hovering = false
 
     init(
         isDisabled: Bool = false,
         action: @escaping () -> Void,
-        @ViewBuilder content: @escaping (_ highlighted: Bool) -> Content
+        @ViewBuilder content: @escaping () -> Content
     ) {
         self.isDisabled = isDisabled
         self.action = action
@@ -195,12 +203,12 @@ struct MenuRowButton<Content: View>: View {
     var body: some View {
         Button(action: action) {
             HStack {
-                content(highlighted)
+                content()
             }
             .padding(.horizontal, 9)
             .frame(height: 24)
             .background(
-                highlighted ? Color.accentColor : Color.clear,
+                RowHighlight.style(highlighted),
                 in: RoundedRectangle(cornerRadius: 6, style: .continuous)
             )
             .contentShape(Rectangle())
