@@ -4,6 +4,7 @@ The target is `reference/design-dark.png` (and `reference/design-light.png`).
 Those two images were rendered from the design mockup with a fallback font; in
 the real app the text is San Francisco, so letter shapes differ slightly.
 Everything else (layout, spacing, sizes, hierarchy) should match.
+The renders predate the provider logos in front of the section titles.
 
 ## Reference images
 
@@ -21,7 +22,8 @@ crop it before making this repository public.
 
 ## Principles
 
-1. One bar per limit, grouped by subscription. Nothing else in the body.
+1. One bar per limit, grouped by subscription. Nothing else in the body,
+   apart from each provider's logo in front of its section title.
 2. No spend, token counts, charts, tabs, plan names or account names.
 3. Follow macOS conventions: system font, system colors, automatic light and
    dark, a standard Settings… / Quit footer with the usual shortcuts.
@@ -49,7 +51,8 @@ Popover, 300 wide, height from content:
 
 - Body padding: 14 top, 14 sides, 12 bottom.
 - Between sections: 12, a hairline divider, 12.
-- Section title: 13 semibold. 10 below it.
+- Section title: 13 semibold, with the provider's logo (14 × 14) in front
+  and a 6 gap between them. 10 below it.
 - Row: name 13 regular; reset text 11 secondary, tabular digits. 6 below.
 - Bar line: 14 high. Bar is a 6 high capsule that fills the width; 8 gap;
   value label 62 wide, right-aligned, 11 secondary, tabular digits.
@@ -68,6 +71,9 @@ Popover, 300 wide, height from content:
 - Bar fill: the system accent color. From 75% used it is system orange, from
   90% used system red. The percentage text always carries the same
   information, so color is never the only signal.
+- Provider logos: each provider's own mark in its own colors (Claude's spark
+  in `#D97757`, Antigravity's arch with its color blend), the same in light
+  and dark. They are the only non-system colors in the popover.
 - Background: the menu bar window's own material. Do not paint a custom one.
 
 ## Menu bar icon
