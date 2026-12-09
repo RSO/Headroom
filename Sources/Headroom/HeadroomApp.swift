@@ -27,6 +27,7 @@ struct HeadroomApp: App {
             SettingsView()
                 .defaultAppStorage(DevInstance.defaults)
         }
+        .windowResizability(.contentSize)
     }
 }
 
