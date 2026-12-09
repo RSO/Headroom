@@ -15,11 +15,11 @@ struct SampleUsageProvider: UsageProvider {
             now.addingTimeInterval(days * 86_400 + hours * 3_600 + minutes * 60)
         }
         return [
-            Subscription(id: "claude", name: "Claude", limits: [
+            Subscription(id: "claude", name: "Claude", logo: .claude, limits: [
                 Limit(id: "claude.weekly", name: "Weekly", used: 0.09, resetsAt: after(days: 2, hours: 16, minutes: 30)),
                 Limit(id: "claude.fable.weekly", name: "Fable · Weekly", used: 0.15, resetsAt: after(days: 2, hours: 16, minutes: 30)),
             ]),
-            Subscription(id: "antigravity", name: "Antigravity", limits: [
+            Subscription(id: "antigravity", name: "Antigravity", logo: .antigravity, limits: [
                 Limit(id: "antigravity.gemini.5h", name: "Gemini · 5-hour", used: 0.15, resetsAt: after(hours: 2, minutes: 30)),
                 Limit(id: "antigravity.gemini.weekly", name: "Gemini · Weekly", used: 0.25, resetsAt: after(days: 5, hours: 23, minutes: 30)),
                 Limit(id: "antigravity.other.5h", name: "Claude & GPT · 5-hour", used: 0, resetsAt: nil),

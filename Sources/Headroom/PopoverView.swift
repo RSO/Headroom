@@ -31,9 +31,15 @@ struct PopoverView: View {
                     Divider()
                 }
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(subscription.name)
-                        .font(.system(size: 13, weight: .semibold))
-                        .accessibilityAddTraits(.isHeader)
+                    HStack(spacing: 6) {
+                        if let logo = subscription.logo {
+                            ProviderLogoView(logo: logo)
+                                .frame(width: 14, height: 14)
+                        }
+                        Text(subscription.name)
+                            .font(.system(size: 13, weight: .semibold))
+                            .accessibilityAddTraits(.isHeader)
+                    }
                     VStack(alignment: .leading, spacing: 12) {
                         ForEach(subscription.limits) { limit in
                             LimitRow(limit: limit, showRemaining: showRemaining)

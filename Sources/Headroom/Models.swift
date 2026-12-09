@@ -10,9 +10,17 @@ struct Limit: Identifiable, Equatable, Sendable {
     var resetsAt: Date?
 }
 
+/// The marks `ProviderLogoView` can draw.
+enum ProviderLogo: Sendable {
+    case claude
+    case antigravity
+}
+
 /// One subscription (a section in the popover) with its limits.
 struct Subscription: Identifiable, Equatable, Sendable {
     let id: String
     var name: String
+    /// Shown in front of the name. `nil` shows the name alone.
+    var logo: ProviderLogo? = nil
     var limits: [Limit]
 }
