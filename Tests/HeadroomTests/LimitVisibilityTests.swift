@@ -53,8 +53,9 @@ final class LimitVisibilityTests: XCTestCase {
         let subscriptions = try await provider.fetch()
         let visible = subscriptions.compactMap { $0.hidingUnusedLimits() }
 
-        XCTAssertEqual(visible.map(\.id), ["claude", "antigravity"])
+        XCTAssertEqual(visible.map(\.id), ["claude", "antigravity", "codex"])
         XCTAssertEqual(visible[0].limits.map(\.name), ["Weekly", "Fable · Weekly"])
         XCTAssertEqual(visible[1].limits.map(\.name), ["Gemini · 5-hour", "Gemini · Weekly"])
+        XCTAssertEqual(visible[2].limits.map(\.name), ["5-hour", "Weekly"])
     }
 }

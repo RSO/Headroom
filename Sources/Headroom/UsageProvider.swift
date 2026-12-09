@@ -56,6 +56,10 @@ actor SampleUsageProvider: UsageProvider {
                 Limit(id: "antigravity.other.5h", name: "Claude & GPT · 5-hour", used: 0, resetsAt: nil, window: fiveHours),
                 Limit(id: "antigravity.other.weekly", name: "Claude & GPT · Weekly", used: 0, resetsAt: nil, window: week),
             ]),
+            Subscription(id: "codex", name: "Codex", logo: .codex, limits: [
+                Limit(id: "codex.5h", name: "5-hour", used: 0.22, resetsAt: after(hours: 3, minutes: 15), window: fiveHours),
+                Limit(id: "codex.weekly", name: "Weekly", used: 0.35, resetsAt: after(days: 4, hours: 12), window: week),
+            ]),
         ]
         return subscriptions.map { subscription in
             var subscription = subscription

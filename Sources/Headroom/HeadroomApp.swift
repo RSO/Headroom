@@ -7,7 +7,7 @@ struct HeadroomApp: App {
     @State private var store = UsageStore(
         providers: SampleUsageProvider.isRequested
             ? [SampleUsageProvider()]
-            : [ClaudeUsageProvider(), AntigravityUsageProvider()],
+            : [ClaudeUsageProvider(), AntigravityUsageProvider(), CodexUsageProvider()],
         notifier: SampleUsageProvider.isRequested ? nil : LimitNotifier()
     )
 

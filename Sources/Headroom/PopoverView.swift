@@ -54,7 +54,7 @@ struct PopoverView: View {
                         .foregroundStyle(.secondary)
                 } else {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("No supported CLIs found.")
+                        Text("No supported tools installed.")
                             .foregroundStyle(.secondary)
                         Link(destination: Self.providersDocURL) {
                             HStack(spacing: 3) {

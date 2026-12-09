@@ -20,7 +20,7 @@ final class UsageStore {
     private static let log = Logger(subsystem: "io.github.rso.headroom", category: "store")
 
     init(
-        providers: [any UsageProvider] = [ClaudeUsageProvider(), AntigravityUsageProvider()],
+        providers: [any UsageProvider] = [ClaudeUsageProvider(), AntigravityUsageProvider(), CodexUsageProvider()],
         interval: Duration = .seconds(300),
         startLoop: Bool = true,
         notifier: LimitNotifier? = nil
@@ -101,9 +101,9 @@ final class UsageStore {
             switch result {
             case let .success(subs):
                 cachedByProvider[index] = subs
-                freshSubscriptions.append(contentsOf: subs)
                 anySucceeded = true
                 if !subs.isEmpty {
+                    freshSubscriptions.append(contentsOf: subs)
                     anyData = true
                     let summary = subs.map { sub in
                         let parts = sub.limits.map { "\($0.name)=\(Int(($0.used * 100).rounded()))%" }
@@ -122,6 +122,8 @@ final class UsageStore {
         subscriptions = cachedByProvider.flatMap { $0 }
         if anyData || (anySucceeded && errors.isEmpty) {
             lastUpdated = Date()
+        }
+        if !freshSubscriptions.isEmpty {
             notifier?.check(subscriptions: freshSubscriptions)
         }
         lastError = errors.isEmpty ? nil : errors.joined(separator: " · ")
