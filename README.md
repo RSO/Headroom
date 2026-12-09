@@ -21,7 +21,7 @@ open dist/Headroom.app
 
 You can also open `Package.swift` in Xcode and press Run.
 
-"Launch at login" only works from the packaged `Headroom.app`.
+"Launch at login" and limit notifications only work from the packaged `Headroom.app`.
 
 ## Install
 
@@ -61,11 +61,12 @@ is the real one: normal icon, no branch line, normal settings.
 | `Sources/Headroom/ProviderLogo.swift` | The Claude and Antigravity logos, drawn from vector paths |
 | `Sources/Headroom/Models.swift` | `Subscription`, `Limit` and `LimitReset` |
 | `Sources/Headroom/UsageStore.swift` | Observable store, refreshes every 5 minutes |
+| `Sources/Headroom/LimitNotifier.swift` | macOS notifications at 90% used when the reset isn't soon |
 | `Sources/Headroom/UsageProvider.swift` | Data source protocol and the placeholder provider |
 | `Sources/Headroom/Providers/` | The live Claude and Antigravity providers and their shared helpers |
 | `Tests/HeadroomTests/` | Unit tests (`swift test`) |
 | `Sources/Headroom/DevInstance.swift` | Tells development builds from different checkouts apart |
-| `Sources/Headroom/SettingsView.swift` | Used/left switch, launch at login |
+| `Sources/Headroom/SettingsView.swift` | Used/left switch, notifications, launch at login |
 | `Resources/Info.plist` | Bundle metadata (`LSUIElement`, placeholder bundle id) |
 | `Scripts/package_app.sh` | Builds `dist/Headroom.app` |
 | `Scripts/autoupdate.sh` | Installs the app and keeps it on the newest main |
