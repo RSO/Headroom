@@ -34,6 +34,25 @@ bash Scripts/package_app.sh && open dist/Headroom.app
 The initial code was written without compiling it. Expect to fix compiler
 errors on the first build.
 
+Running next to other checkouts:
+
+Several git worktrees are often built and run at the same time, and another
+agent may be using its instance while you work.
+
+- A build run from a checkout is a development instance (`DevInstance.swift`).
+  It keeps its own settings and shows its branch at the top of the popover
+  footer. Its menu bar item's accessibility label is
+  `Headroom (<branch>), usage limits`; use that to find yours.
+- `swift run` quits the previous instance from the same checkout when it
+  starts. You do not need to stop the old one first.
+- Never quit Headroom by name (`pkill Headroom`, `killall Headroom`). That
+  also kills the instances of other checkouts. Stop the process you started,
+  or run `pkill -f "^$PWD/.build/.*/Headroom$"`.
+- `Scripts/package_app.sh` in a linked worktree builds an app with its own
+  bundle id, so it can also run next to the others.
+- All instances share one screen. Only one popover can be open at a time, so
+  do not take full-screen screenshots or assume the open popover is yours.
+
 Git and commits:
 
 - Make atomic commits for your changes: each commit should cover one logical,

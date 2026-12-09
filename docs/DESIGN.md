@@ -58,6 +58,9 @@ Popover, 300 wide, height from content:
   value label 62 wide, right-aligned, 11 secondary, tabular digits.
 - Between rows: 12.
 - Full-width hairline divider, then the footer with 5 padding all round.
+- Development builds only: a line, 24 high, with a branch glyph
+  (`arrow.triangle.branch`) and the branch name (11 secondary) above the
+  status line. The released app does not have it.
 - Footer status line, 24 high: `Updated 2 minutes ago` (11 secondary) with a
   22 × 22 refresh button (`arrow.clockwise`) on the right.
 - Inset hairline divider (9 inset, 5 above and below).

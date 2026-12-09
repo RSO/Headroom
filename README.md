@@ -25,6 +25,12 @@ You can also open `Package.swift` in Xcode and press Run.
 
 "Launch at login" only works from the packaged `Headroom.app`.
 
+Builds from several checkouts (git worktrees) can run side by side. A build
+run from a checkout keeps its own settings and shows its branch in the popover
+footer, and `swift run` only replaces the previous instance from the same
+checkout. An app packaged in the main checkout is the real one: no branch
+line, normal settings.
+
 ## Layout of the project
 
 | Path | What it holds |
@@ -37,6 +43,7 @@ You can also open `Package.swift` in Xcode and press Run.
 | `Sources/Headroom/Models.swift` | `Subscription` and `Limit` |
 | `Sources/Headroom/UsageStore.swift` | Observable store, refreshes every 5 minutes |
 | `Sources/Headroom/UsageProvider.swift` | Data source protocol and the placeholder provider |
+| `Sources/Headroom/DevInstance.swift` | Tells development builds from different checkouts apart |
 | `Sources/Headroom/SettingsView.swift` | Used/left switch, launch at login |
 | `Resources/Info.plist` | Bundle metadata (`LSUIElement`, placeholder bundle id) |
 | `Scripts/package_app.sh` | Builds `dist/Headroom.app` |
