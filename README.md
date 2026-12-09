@@ -195,7 +195,3 @@ reads and sends is open to inspection in `Sources/Headroom/Providers/`:
 ## License
 
 MIT. See [LICENSE](LICENSE) and [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
-
-## To do
-
-- [ ] Compare the running popover with `docs/reference/design-dark.png`.
