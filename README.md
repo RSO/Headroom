@@ -96,7 +96,8 @@ files).
 - **Antigravity:** runs `agy usage --json`. Install and sign in to the
   Antigravity CLI (`agy`) first.
 
-Usage is refreshed every five minutes.
+Each section is only shown when its CLI is installed. Usage is refreshed every
+five minutes.
 
 For the hover detail, a provider also sets each limit's `window` (its length,
 for the pace lines) and `reset` (resets left to spend), and implements

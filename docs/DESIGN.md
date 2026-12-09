@@ -31,9 +31,11 @@ hiding unused limits.
 | Claude | Weekly; Fable · Weekly |
 | Antigravity | Gemini · 5-hour; Gemini · Weekly; Claude & GPT · 5-hour; Claude & GPT · Weekly |
 
-Only limits with usage are shown; unused limits (`0% used`) are hidden, and a
+A section is only shown when its CLI (`claude` or `agy`) is installed. Only
+limits with usage are shown; unused limits (`0% used`) are hidden, and a
 section with no used limits is omitted. When no subscription has usage yet, the
-body shows `No usage yet`.
+body shows `No usage yet`. When no supported CLI is installed, the body shows
+`No supported CLIs found.` with a link to the setup guide.
 
 Each row shows:
 
