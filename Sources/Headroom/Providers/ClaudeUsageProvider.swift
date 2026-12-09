@@ -414,7 +414,7 @@ struct ClaudeUsageProvider: UsageProvider {
         // Read through `/usr/bin/security` so ad-hoc signed builds avoid Keychain ACL prompts.
         if let output = try? await CLIProcess.run(
             executable: "/usr/bin/security",
-            arguments: ["find-generic-password", "-s", service, "-w"],
+            arguments: ["find-generic-password", "-s", service, "-a", NSUserName(), "-w"],
             timeout: 5
         ), output.exitCode == 0 {
             let decoded = decodeSecurityOutput(output.stdout)
