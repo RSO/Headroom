@@ -1,7 +1,6 @@
 import Foundation
 
-/// Where usage numbers come from. Replace `SampleUsageProvider` with a real
-/// implementation (see README, "Next: real data").
+/// Where usage numbers come from. The live sources are in `Providers/`.
 protocol UsageProvider: Sendable {
     /// Subscriptions in display order.
     func fetch() async throws -> [Subscription]

@@ -1,7 +1,8 @@
 import Foundation
 import Observation
+import OSLog
 
-/// Holds the current usage and refreshes it every five minutes.
+/// Holds the current usage and refreshes all configured providers every five minutes.
 @MainActor
 @Observable
 final class UsageStore {
@@ -10,33 +11,108 @@ final class UsageStore {
     private(set) var lastError: String?
     private(set) var isRefreshing = false
 
-    @ObservationIgnored private let provider: any UsageProvider
+    @ObservationIgnored private let providers: [any UsageProvider]
+    @ObservationIgnored private var cachedByProvider: [[Subscription]]
     @ObservationIgnored private let interval: Duration
     @ObservationIgnored private var loop: Task<Void, Never>?
 
-    init(provider: any UsageProvider = SampleUsageProvider(), interval: Duration = .seconds(300)) {
-        self.provider = provider
+    private static let log = Logger(subsystem: "com.headroom.app", category: "store")
+
+    init(
+        providers: [any UsageProvider] = [ClaudeUsageProvider(), AntigravityUsageProvider()],
+        interval: Duration = .seconds(300),
+        startLoop: Bool = true
+    ) {
+        self.providers = providers
+        self.cachedByProvider = Array(repeating: [], count: providers.count)
         self.interval = interval
-        loop = Task { [weak self] in
-            while !Task.isCancelled {
-                await self?.refresh()
-                guard let interval = self?.interval else { return }
-                try? await Task.sleep(for: interval)
+
+        if startLoop {
+            loop = Task { [weak self] in
+                while !Task.isCancelled {
+                    await self?.refresh(force: false)
+                    guard let interval = self?.interval else { return }
+                    try? await Task.sleep(for: interval)
+                }
             }
         }
     }
 
-    func refresh() async {
+    convenience init(
+        provider: any UsageProvider,
+        interval: Duration = .seconds(300),
+        startLoop: Bool = true
+    ) {
+        self.init(providers: [provider], interval: interval, startLoop: startLoop)
+    }
+
+    deinit {
+        loop?.cancel()
+    }
+
+    /// Refreshes when no data has been loaded yet, an error occurred, or the last update is older than `maxAge`.
+    func refreshIfStale(maxAge: TimeInterval = 60) async {
+        if lastUpdated == nil || lastError != nil {
+            await refresh(force: false)
+            return
+        }
+        if let lastUpdated, Date().timeIntervalSince(lastUpdated) >= maxAge {
+            await refresh(force: false)
+        }
+    }
+
+    func refresh(force: Bool = false) async {
         guard !isRefreshing else { return }
         isRefreshing = true
         defer { isRefreshing = false }
-        do {
-            subscriptions = try await provider.fetch()
-            lastUpdated = Date()
-            lastError = nil
-        } catch {
-            // Keep showing the last good numbers; the footer shows the error.
-            lastError = error.localizedDescription
+
+        let providers = self.providers
+        let results: [(Int, Result<[Subscription], Error>)] = await RefreshContext.$isUserInitiated.withValue(force) {
+            await withTaskGroup(of: (Int, Result<[Subscription], Error>).self) { group in
+                for (index, provider) in providers.enumerated() {
+                    group.addTask {
+                        do {
+                            let subs = try await provider.fetch()
+                            return (index, .success(subs))
+                        } catch {
+                            return (index, .failure(error))
+                        }
+                    }
+                }
+                var collected: [(Int, Result<[Subscription], Error>)] = []
+                collected.reserveCapacity(providers.count)
+                for await item in group {
+                    collected.append(item)
+                }
+                return collected.sorted { $0.0 < $1.0 }
+            }
         }
+
+        var anySucceeded = false
+        var errors: [String] = []
+
+        for (index, result) in results {
+            switch result {
+            case let .success(subs):
+                cachedByProvider[index] = subs
+                anySucceeded = true
+                let summary = subs.map { sub in
+                    let parts = sub.limits.map { "\($0.name)=\(Int(($0.used * 100).rounded()))%" }
+                    return "\(sub.name)[\(parts.joined(separator: ", "))]"
+                }.joined(separator: "; ")
+                Self.log.info("Fetched \(summary, privacy: .public)")
+            case let .failure(error):
+                if error is CancellationError { continue }
+                let message = error.localizedDescription
+                Self.log.warning("Provider \(index) refresh failed: \(message, privacy: .public)")
+                errors.append(message)
+            }
+        }
+
+        subscriptions = cachedByProvider.flatMap { $0 }
+        if anySucceeded {
+            lastUpdated = Date()
+        }
+        lastError = errors.isEmpty ? nil : errors.joined(separator: " · ")
     }
 }
