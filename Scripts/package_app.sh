@@ -10,6 +10,25 @@ APP="dist/Headroom.app"
 mkdir -p "$APP/Contents/MacOS"
 cp "$BIN" "$APP/Contents/MacOS/Headroom"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+
+# A build from a linked git worktree is a development instance: it gets its own
+# bundle id (so its own settings) and shows its branch, so it can run next to
+# the real app and next to other worktrees' builds. See DevInstance.swift.
+GIT_DIR="$(git rev-parse --absolute-git-dir 2>/dev/null || true)"
+GIT_COMMON_DIR="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)"
+if [ "$GIT_DIR" != "$GIT_COMMON_DIR" ]; then
+    PLIST="$APP/Contents/Info.plist"
+    BRANCH="$(git branch --show-current)"
+    [ -n "$BRANCH" ] || BRANCH="$(git rev-parse --short HEAD)"
+    SLUG="$(basename "$PWD" | tr -c 'A-Za-z0-9-\n' '-')"
+    BASE_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$PLIST")"
+    /usr/libexec/PlistBuddy \
+        -c "Set :CFBundleIdentifier $BASE_ID.dev.$SLUG" \
+        -c "Add :HeadroomDevInstance string $BRANCH" \
+        "$PLIST"
+    echo "Development build for $BRANCH ($BASE_ID.dev.$SLUG)"
+fi
+
 codesign --force --sign - "$APP"
 
 echo "Built $APP"
