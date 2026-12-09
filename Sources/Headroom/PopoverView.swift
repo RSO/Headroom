@@ -53,6 +53,7 @@ struct PopoverView: View {
 
     private var footer: some View {
         VStack(alignment: .leading, spacing: 0) {
+            DevInstanceLabel()
             HStack {
                 Text(statusText)
                     .font(.system(size: 11))
