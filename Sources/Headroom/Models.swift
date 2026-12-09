@@ -13,6 +13,11 @@ struct Limit: Identifiable, Equatable, Sendable {
     var window: TimeInterval? = nil
     /// Resets the owner can spend to clear this limit early. `nil` when there are none.
     var reset: LimitReset? = nil
+
+    /// Whether any of this limit has been used.
+    var isUsed: Bool {
+        used > 0
+    }
 }
 
 /// Resets that can be spent on one limit.
@@ -38,4 +43,13 @@ struct Subscription: Identifiable, Equatable, Sendable {
     /// Shown in front of the name. `nil` shows the name alone.
     var logo: ProviderLogo? = nil
     var limits: [Limit]
+
+    /// Returns this subscription with only limits that have usage, or `nil` if none do.
+    func hidingUnusedLimits() -> Subscription? {
+        let active = limits.filter(\.isUsed)
+        guard !active.isEmpty else { return nil }
+        var copy = self
+        copy.limits = active
+        return copy
+    }
 }

@@ -23,15 +23,34 @@ struct PopoverView: View {
         .frame(width: 300)
         .task { await store.refreshIfStale() }
         .onDisappear { hover.close() }
+        .onChange(of: visibleLimitIDs) { _, ids in
+            if let openID = hover.limitID, !ids.contains(openID) {
+                hover.close()
+            } else if let highlighted = hover.highlightedRow, !ids.contains(highlighted) {
+                hover.close()
+            }
+        }
+    }
+
+    private var visibleSubscriptions: [Subscription] {
+        store.subscriptions.compactMap { $0.hidingUnusedLimits() }
+    }
+
+    private var visibleLimitIDs: [Limit.ID] {
+        visibleSubscriptions.flatMap { $0.limits.map(\.id) }
     }
 
     private func sections(now: Date) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        let visible = visibleSubscriptions
+        return VStack(alignment: .leading, spacing: 12) {
             if store.subscriptions.isEmpty {
                 Text(store.lastError ?? "Loading…")
                     .foregroundStyle(.secondary)
+            } else if visible.isEmpty {
+                Text("No usage yet")
+                    .foregroundStyle(.secondary)
             }
-            ForEach(Array(store.subscriptions.enumerated()), id: \.element.id) { index, subscription in
+            ForEach(Array(visible.enumerated()), id: \.element.id) { index, subscription in
                 if index > 0 {
                     Divider()
                 }
