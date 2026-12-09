@@ -55,9 +55,11 @@ line, normal settings.
 | `Sources/Headroom/HeadroomApp.swift` | App entry point, `MenuBarExtra`, Settings scene |
 | `Sources/Headroom/PopoverView.swift` | The popover: sections, footer, menu rows |
 | `Sources/Headroom/LimitRow.swift` | One limit row and the capsule bar |
+| `Sources/Headroom/LimitDetail.swift` | The hover detail of a row: pace, reset time, "Use" a reset |
+| `Sources/Headroom/Pace.swift` | Where a limit is heading at its current rate |
 | `Sources/Headroom/MenuBarIcon.swift` | The robot menu bar glyph |
 | `Sources/Headroom/ProviderLogo.swift` | The Claude and Antigravity logos, drawn from vector paths |
-| `Sources/Headroom/Models.swift` | `Subscription` and `Limit` |
+| `Sources/Headroom/Models.swift` | `Subscription`, `Limit` and `LimitReset` |
 | `Sources/Headroom/UsageStore.swift` | Observable store, refreshes every 5 minutes |
 | `Sources/Headroom/UsageProvider.swift` | Data source protocol and the placeholder provider |
 | `Sources/Headroom/Providers/` | The live Claude and Antigravity providers and their shared helpers |
@@ -101,6 +103,10 @@ the notices are in the source files).
 
 Usage is refreshed every five minutes. Keep the App Sandbox off: running a CLI
 and reading stored credentials do not work inside it.
+
+For the hover detail, a provider also sets each limit's `window` (its length,
+for the pace lines) and `reset` (resets left to spend), and implements
+`useReset(limitID:)`.
 
 ## To do
 

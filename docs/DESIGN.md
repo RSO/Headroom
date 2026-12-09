@@ -24,6 +24,7 @@ crop it before making this repository public.
 
 1. One bar per limit, grouped by subscription. Nothing else in the body,
    apart from each provider's logo in front of its section title.
+   More about one limit appears only when the pointer rests on its row.
 2. No spend, token counts, charts, tabs, plan names or account names.
 3. Follow macOS conventions: system font, system colors, automatic light and
    dark, a standard Settings… / Quit footer with the usual shortcuts.
@@ -42,8 +43,39 @@ Each row shows:
   has not started shows `Unused` instead.
 - a bar and `9% used` (or `91% left` when the "Bars show" setting is "Left").
 
-All reset times are countdowns (`2d 16h`, `2h 30m`, `12m`), never a mix of
-dates and durations.
+All reset times in the rows are countdowns (`2d 16h`, `2h 30m`, `12m`), never
+a mix of dates and durations.
+
+## Hover detail
+
+Resting the pointer on a limit row opens a standard popover beside the window,
+with its arrow on that row. The row gets a faint highlight while it is open.
+An unused limit without resets has no detail.
+
+| Line | Example | Meaning |
+| --- | --- | --- |
+| Resets | `Saturday 09:00`, `Today 19:30` | The reset as a clock time; the row already has the countdown. |
+| Even pace | `62% used by now` | Where steady use over the whole window would be now. |
+| At this pace | `24% used at reset` | Where the average rate so far leads. |
+| | `Runs out in 3d 1h` (orange), `2d 22h before the reset` below it | The same, when that rate passes 100% before the reset. |
+| | `Too early to tell` | In the first 2% of the window. |
+| | `Limit reached` | At 100% used. |
+
+Percentages follow the "Bars show" setting (`38% left by now`). The two pace
+lines need the length of the limit window; without it only `Resets` shows.
+
+Below a hairline, when the limit has resets to spend:
+`1 reset left · expires in 1d 6h` and a small `Use` button. `Use` turns the line
+into `Clear this limit now?` with a prominent `Confirm` button, because a spent
+reset does not come back. `Use` is disabled on a limit that is not used. After
+the reset the detail closes.
+
+Timing: the detail opens after the pointer rests 0.35 s on a row, and switches
+or closes 0.25 s after the pointer leaves, so the pointer can cross from the
+row to the detail and sweeping over the list does not flash details.
+
+Text is 12 regular, labels secondary; the reset line is 11 secondary. 12
+padding, 6 between lines, 14 between label and value.
 
 ## Layout (points)
 
