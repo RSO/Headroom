@@ -5,56 +5,32 @@ subscriptions. For now: Claude, Antigravity and Codex.
 
 <img src="docs/screenshot.png" alt="Headroom menu bar popover" width="471">
 
-**Status:** builds and runs, and shows live usage for Claude, Antigravity and Codex.
-
-## Run
-
-Requires macOS 14 or later and Xcode 15 or later (or its command line tools).
-
-```sh
-swift run                      # quick run from the terminal
-bash Scripts/package_app.sh    # build dist/Headroom.app
-open dist/Headroom.app
-```
-
-You can also open `Package.swift` in Xcode and press Run.
-
-"Launch at login" and limit notifications only work from the packaged `Headroom.app`.
-
 ## Install
 
-Build committed local `main`, install it to `/Applications/Headroom.app`, and
-launch it:
+Requires macOS 14 or later and Xcode Command Line Tools (`xcode-select --install`).
 
 ```sh
+git clone https://github.com/RSO/Headroom.git
+cd Headroom
 bash Scripts/install.sh
 ```
 
-Or build and copy it manually:
+This builds Headroom, installs it to `/Applications/Headroom.app`, and opens it.
+Look for the robot icon in the menu bar, and turn on **Launch at login** in
+Settings if you want it to start automatically.
+
+### Updating
+
+From your cloned `Headroom` folder:
 
 ```sh
-bash Scripts/package_app.sh
-cp -R dist/Headroom.app /Applications/
-open /Applications/Headroom.app
+git pull && bash Scripts/install.sh
 ```
 
-Turn on "Launch at login" in Settings to start it automatically when you log in.
+### Uninstalling
 
-`Scripts/install.sh` builds committed local `main` in a separate cache
-directory (reusing `.build` for fast incremental rebuilds), replaces
-`/Applications/Headroom.app`, and restarts only the installed copy. Uncommitted
-changes, feature branches and linked worktrees do not affect it, and it never
-fetches from a remote. Run it again after pulling or merging new commits into
-`main` (or pass `--force` to rebuild the same commit, or a ref to install
-another revision).
-
-### Running development builds alongside the installed app
-
-Builds from several checkouts (git worktrees) can run side by side. A build
-run from a checkout keeps its own settings, has an orange menu bar icon and
-shows its branch in the popover footer, and `swift run` only replaces the
-previous instance from the same checkout. An app packaged in the main checkout
-is the real one: normal icon, no branch line, normal settings.
+Quit Headroom from the menu bar popover and move `/Applications/Headroom.app` to
+the Trash.
 
 ## Providers
 
@@ -98,40 +74,6 @@ Headroom reads `~/.codex/auth.json` (respecting `CODEX_HOME` and
 endpoint, falling back to `codex app-server` JSON-RPC when credentials are
 missing or need refresh.
 
-## Layout of the project
-
-| Path | What it holds |
-| --- | --- |
-| `Sources/Headroom/HeadroomApp.swift` | App entry point, `MenuBarExtra`, Settings scene |
-| `Sources/Headroom/PopoverView.swift` | The popover: sections, footer, menu rows |
-| `Sources/Headroom/LimitRow.swift` | One limit row and the capsule bar |
-| `Sources/Headroom/LimitDetail.swift` | The hover detail of a row: pace, reset time, "Use" a reset |
-| `Sources/Headroom/Pace.swift` | Where a limit is heading at its current rate |
-| `Sources/Headroom/MenuBarIcon.swift` | The robot menu bar glyph |
-| `Sources/Headroom/ProviderLogo.swift` | The Claude, Antigravity and Codex logos, drawn from vector paths |
-| `Sources/Headroom/Models.swift` | `Subscription`, `Limit` and `LimitReset` |
-| `Sources/Headroom/UsageStore.swift` | Observable store, refreshes every 5 minutes |
-| `Sources/Headroom/LimitNotifier.swift` | macOS notifications at 90% used when the reset isn't soon |
-| `Sources/Headroom/UsageProvider.swift` | Data source protocol and the placeholder provider |
-| `Sources/Headroom/Providers/` | The live Claude, Antigravity and Codex providers and their shared helpers |
-| `Tests/HeadroomTests/` | Unit tests (`swift test`) |
-| `Sources/Headroom/DevInstance.swift` | Tells development builds from different checkouts apart |
-| `Sources/Headroom/SettingsView.swift` | Used/left switch, notifications, launch at login |
-| `Resources/Info.plist` | Bundle metadata (`LSUIElement`, bundle id) |
-| `Scripts/package_app.sh` | Builds `dist/Headroom.app` |
-| `Scripts/install.sh` | Builds local `main`, installs `/Applications/Headroom.app`, and relaunches it |
-| `docs/DESIGN.md` | The design spec with exact sizes |
-| `docs/reference/` | Design renders |
-
-## Design
-
-The spec is in [docs/DESIGN.md](docs/DESIGN.md). The design renders:
-
-| Image | What it is |
-| --- | --- |
-| [design-dark.png](docs/reference/design-dark.png) | The target design, dark |
-| [design-light.png](docs/reference/design-light.png) | The target design, light |
-
 ## Where the numbers come from
 
 Neither Claude, Antigravity nor Codex has an official public usage API as far as we
@@ -152,10 +94,6 @@ for the pace lines) and `reset` (resets left to spend), and implements
   as `/limit-reset` in the Claude Code CLI. This spends a real reset and cannot
   be undone.
 - **Antigravity and Codex:** have no spendable resets.
-
-To try the popover without touching the real account, run
-`HEADROOM_SAMPLE_DATA=1 swift run`. It shows placeholder numbers, the footer
-says "Sample data", and "Use" only changes those numbers.
 
 ## Credentials and network access
 
@@ -191,6 +129,73 @@ reads and sends is open to inspection in `Sources/Headroom/Providers/`:
 - **No telemetry:** Headroom makes no other network requests and collects no
   analytics. Settings and notification state are stored locally in
   `UserDefaults`.
+
+## Development
+
+Requires macOS 14 or later and Xcode 15 or later (or its command line tools).
+
+```sh
+swift run                         # quick run from the terminal
+HEADROOM_SAMPLE_DATA=1 swift run  # run with placeholder data
+swift test                        # run unit tests
+bash Scripts/package_app.sh       # build dist/Headroom.app
+```
+
+You can also open `Package.swift` in Xcode and press Run.
+
+- "Launch at login" and limit notifications only work from the packaged `Headroom.app`.
+- With `HEADROOM_SAMPLE_DATA=1`, the popover shows placeholder numbers, the
+  footer says "Sample data", and **Use** only changes those numbers without
+  touching any real account.
+
+### Running development builds alongside the installed app
+
+Builds from several checkouts (git worktrees) can run side by side. A build
+run from a checkout keeps its own settings, has an orange menu bar icon and
+shows its branch in the popover footer, and `swift run` only replaces the
+previous instance from the same checkout. An app packaged in the main checkout
+is the real one: normal icon, no branch line, normal settings.
+
+`Scripts/install.sh` builds committed local `main` in a separate cache
+directory (reusing `.build` for fast incremental rebuilds), replaces
+`/Applications/Headroom.app`, and restarts only the installed copy. Uncommitted
+changes, feature branches and linked worktrees do not affect it, and it never
+fetches from a remote. Pass `--force` to rebuild the same commit, or a ref
+(e.g. `HEAD`) to install another revision.
+
+### Project layout
+
+| Path | What it holds |
+| --- | --- |
+| `Sources/Headroom/HeadroomApp.swift` | App entry point, `MenuBarExtra`, Settings scene |
+| `Sources/Headroom/PopoverView.swift` | The popover: sections, footer, menu rows |
+| `Sources/Headroom/LimitRow.swift` | One limit row and the capsule bar |
+| `Sources/Headroom/LimitDetail.swift` | The hover detail of a row: pace, reset time, "Use" a reset |
+| `Sources/Headroom/Pace.swift` | Where a limit is heading at its current rate |
+| `Sources/Headroom/MenuBarIcon.swift` | The robot menu bar glyph |
+| `Sources/Headroom/ProviderLogo.swift` | The Claude, Antigravity and Codex logos, drawn from vector paths |
+| `Sources/Headroom/Models.swift` | `Subscription`, `Limit` and `LimitReset` |
+| `Sources/Headroom/UsageStore.swift` | Observable store, refreshes every 5 minutes |
+| `Sources/Headroom/LimitNotifier.swift` | macOS notifications at 90% used when the reset isn't soon |
+| `Sources/Headroom/UsageProvider.swift` | Data source protocol and the placeholder provider |
+| `Sources/Headroom/Providers/` | The live Claude, Antigravity and Codex providers and their shared helpers |
+| `Tests/HeadroomTests/` | Unit tests (`swift test`) |
+| `Sources/Headroom/DevInstance.swift` | Tells development builds from different checkouts apart |
+| `Sources/Headroom/SettingsView.swift` | Used/left switch, notifications, launch at login |
+| `Resources/Info.plist` | Bundle metadata (`LSUIElement`, bundle id) |
+| `Scripts/package_app.sh` | Builds `dist/Headroom.app` |
+| `Scripts/install.sh` | Builds local `main`, installs `/Applications/Headroom.app`, and relaunches it |
+| `docs/DESIGN.md` | The design spec with exact sizes |
+| `docs/reference/` | Design renders |
+
+### Design
+
+The spec is in [docs/DESIGN.md](docs/DESIGN.md). The design renders:
+
+| Image | What it is |
+| --- | --- |
+| [design-dark.png](docs/reference/design-dark.png) | The target design, dark |
+| [design-light.png](docs/reference/design-light.png) | The target design, light |
 
 ## License
 
