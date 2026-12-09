@@ -4,6 +4,7 @@ import SwiftUI
 struct SettingsView: View {
     @AppStorage(SettingsKey.showRemaining) private var showRemaining = false
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         Form {
@@ -30,5 +31,12 @@ struct SettingsView: View {
         .formStyle(.grouped)
         .frame(width: 360)
         .fixedSize()
+        // Escape closes the window. A Settings window ignores it by default.
+        .background {
+            Button("Close", action: { dismiss() })
+                .keyboardShortcut(.cancelAction)
+                .opacity(0)
+                .accessibilityHidden(true)
+        }
     }
 }
