@@ -23,6 +23,7 @@ struct PopoverView: View {
         }
         .font(.system(size: 13))
         .frame(width: 300)
+        .fixedSize(horizontal: false, vertical: true)
         .task { await store.refreshIfStale() }
         .onDisappear { hover.close() }
         .onChange(of: visibleLimitIDs) { _, ids in

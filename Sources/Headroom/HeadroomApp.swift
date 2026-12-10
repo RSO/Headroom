@@ -22,6 +22,7 @@ struct HeadroomApp: App {
                 )
         }
         .menuBarExtraStyle(.window)
+        .windowResizability(.contentSize)
 
         Settings {
             SettingsView()
